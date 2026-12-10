@@ -112,12 +112,12 @@ after 20 s. To turn it off, remove `hooks.toml` from the installed copy.
 
 `audit` and `score` read two files at the project root by default:
 
-- `.green-vibe/decisions.md` — one decision per line:
+- `.green-vibe/decisions.md`: one decision per line:
   `NR-XXX  path/to/file  ACCEPTED|TODO  reason`. `ACCEPTED` hides the finding
   for that rule and file only; `TODO` stays visible (a debt taken on
   deliberately is not an exemption). The audit JSON reports
   `hidden_by_decisions` and the register path when anything was hidden.
-- `.green-vibe/ignore` — one grep -E pattern per line; matching files are
+- `.green-vibe/ignore`: one grep -E pattern per line; matching files are
   excluded from the scan after directory expansion (test suites, rule
   catalogs). Override both with `--decisions` / `--ignore` or the
   `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE` environment variables.

@@ -70,11 +70,11 @@ statut reste `not_tested`, et `verified` exige une exécution.
 
 L'audit lit deux fichiers depuis la racine du projet par défaut :
 
-- `.green-vibe/decisions.md` — arbitrages tranchés, un par ligne :
+- `.green-vibe/decisions.md` : arbitrages tranchés, un par ligne :
   `NR-XXX  chemin/fichier  ACCEPTED|TODO  raison`. `ACCEPTED` masque la règle
   pour ce fichier seul ; le JSON d'audit rapporte `hidden_by_decisions`. `TODO`
   reste visible : une dette assumée n'est pas une exemption.
-- `.green-vibe/ignore` — motifs grep -E de chemins exclus du scan (suites de
+- `.green-vibe/ignore` : motifs grep -E de chemins exclus du scan (suites de
   tests, catalogues de règles). Le filtrage s'applique après expansion des
   répertoires.
 

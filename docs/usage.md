@@ -70,11 +70,11 @@ the status stays `not_tested`; `verified` requires an execution.
 
 The audit reads two files from the project root by default:
 
-- `.green-vibe/decisions.md` — settled trade-offs, one per line:
+- `.green-vibe/decisions.md`: settled trade-offs, one per line:
   `NR-XXX  path/to/file  ACCEPTED|TODO  reason`. `ACCEPTED` silences the rule
   for that file only; the audit JSON reports `hidden_by_decisions`. `TODO`
   stays visible: a debt taken on deliberately is not an exemption.
-- `.green-vibe/ignore` — grep -E path patterns excluded from the scan
+- `.green-vibe/ignore`: grep -E path patterns excluded from the scan
   (test suites, rule catalogs). Matching is applied after directory expansion.
 
 Override with `--decisions <path>` / `--ignore <path>` or the

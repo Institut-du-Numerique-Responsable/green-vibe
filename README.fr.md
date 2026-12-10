@@ -79,7 +79,17 @@ Green Vibe accompagne l'agent à chaque étape d'une modification de code.
 - **Vérification exécutable** : audit statique déterministe (164 règles avec
   détection : regex + détecteurs spéciaux), masquage des chaînes/commentaires
   pour éviter les faux positifs, statuts normalisés
-  (`verified` uniquement si le contrôle a tourné).
+  (`verified` uniquement si le contrôle a tourné). L'audit lit
+  `.green-vibe/decisions.md` (ACCEPTED masque un constat pour ce fichier, le
+  JSON indique combien ont été masqués) et `.green-vibe/ignore` (motifs de
+  chemins exclus du scan).
+- **Score** : `score <paths>` pondère les constats par priorité (high=3,
+  medium=2, low=1) et rapporte une densité pour 1000 lignes de code,
+  `--json` pour l'historisation. Un score compte des motifs connus, pas des
+  joules.
+- **Mode économe** : `GREEN_VIBE_LEAN=report` affiche un bilan d'une ligne au
+  lieu du rapport complet ; `audit` rend le hook post-edit silencieux ; `all`
+  coupe les deux.
 - **Bilan pédagogique obligatoire** : à chaque intervention significative, un
   bilan qui cite les règles appliquées et vérifiées pendant cette intervention.
 - **Hook post-edit** (fail-open) : l'audit passe même si le modèle n'y pense pas ;
@@ -105,6 +115,7 @@ Lancez les validateurs directement :
 python3 validators/green-vibe stats
 python3 validators/green-vibe select src/
 python3 validators/green-vibe audit src/ > /tmp/audit.json
+python3 validators/green-vibe score src/ --json
 python3 validators/green-vibe report --audit /tmp/audit.json --intervention "..."
 ```
 
@@ -149,3 +160,8 @@ Green Vibe aide à décider ; il ne remplace ni un audit ni une mesure.
 
 Code : Apache-2.0. Règles et documentation : CC BY 4.0. Voir [LICENSE](LICENSE),
 [NOTICE](NOTICE) et `LICENSES/`.
+
+> Un commencement est le moment de veiller avec le plus grand soin à ce que
+> les balances soient correctes.
+>
+> Frank Herbert, *Dune* (1965)

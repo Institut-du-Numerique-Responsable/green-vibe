@@ -112,12 +112,12 @@ silencieuse.
 
 `audit` et `score` lisent deux fichiers depuis la racine du projet par défaut :
 
-- `.green-vibe/decisions.md` — une décision par ligne :
+- `.green-vibe/decisions.md` : une décision par ligne :
   `NR-XXX  chemin/fichier  ACCEPTED|TODO  raison`. `ACCEPTED` masque le constat
   pour cette règle et ce fichier seuls ; `TODO` reste visible (une dette assumée
   n'est pas une exemption). Le JSON d'audit rapporte `hidden_by_decisions` et
   le chemin du registre quand des constats ont été masqués.
-- `.green-vibe/ignore` — un motif grep -E par ligne ; les fichiers correspondants
+- `.green-vibe/ignore` : un motif grep -E par ligne ; les fichiers correspondants
   sont exclus du scan après expansion des répertoires (suites de tests, catalogues
   de règles). Surchargez les deux par `--decisions` / `--ignore` ou les variables
   `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE`.

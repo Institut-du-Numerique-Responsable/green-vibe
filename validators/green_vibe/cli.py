@@ -1,14 +1,16 @@
-"""Green Vibe CLI: select, rules, audit, report, index, stats."""
+"""Green Vibe CLI: select, rules, audit, report, index, stats, score."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
 from . import audit as audit_mod
-from . import context, report, rules as rules_mod
+from . import context, decisions as decisions_mod, report, rules as rules_mod
 
 
 def _load(root: Path | None = None):
@@ -57,13 +59,33 @@ def cmd_rules(args):
 
 
 def cmd_audit(args):
-    rule_list, _ = _load(args.root)
-    findings = audit_mod.audit_files(args.paths, rule_list)
+    rule_list, by_id = _load(args.root)
+    # Load ignore patterns: files matching are excluded from the scan.
+    ignore_path = Path(args.ignore) if args.ignore else decisions_mod.default_ignore_path()
+    ignore_patterns = decisions_mod.load_ignore_patterns(ignore_path)
+    # Filter at argument level AND after directory expansion inside audit_files.
+    paths = [
+        p for p in args.paths
+        if not decisions_mod.is_ignored(str(p), ignore_patterns)
+    ]
+    findings = audit_mod.audit_files(paths, rule_list, ignore_patterns=ignore_patterns)
+    # Apply the decision register: ACCEPTED findings are hidden.
+    decisions_path = Path(args.decisions) if args.decisions else decisions_mod.default_decisions_path()
+    dec = decisions_mod.load_decisions(decisions_path)
+    findings, hidden = decisions_mod.filter_findings(findings, dec)
     payload = {"findings": findings, "count": len(findings)}
+    if hidden:
+        payload["hidden_by_decisions"] = hidden
+        payload["decisions_file"] = str(decisions_path)
     print(json.dumps(payload, indent=1, ensure_ascii=False))
     for f in findings:
         print(
             f"{f['status']:<7} {f['rule']:<18} {f['path']}:{f['line']}  {f['note']}",
+            file=sys.stderr,
+        )
+    if hidden:
+        print(
+            f"({hidden} finding(s) hidden by ACCEPTED decisions in {decisions_path})",
             file=sys.stderr,
         )
 
@@ -110,6 +132,81 @@ def cmd_stats(_args):
     print(json.dumps({"total": len(rule_list), "families": fam, "automation": auto}, indent=1))
 
 
+# Impact weights for the score, mirroring green-claude eco-score.sh.
+_IMPACT_WEIGHTS = {"high": 3, "medium": 2, "low": 1}
+
+
+def cmd_score(args):
+    """Density of findings weighted by rule priority, per volume of code.
+
+    A score counts known patterns, not joules. A density that drops says the
+    code contains fewer detectable patterns, not that it consumes less.
+    Compare it to last month's, not to zero, and confront it with a real
+    runtime measurement (request count, bytes transferred, CPU time).
+    """
+    rule_list, by_id = _load(args.root)
+    ignore_path = Path(args.ignore) if args.ignore else decisions_mod.default_ignore_path()
+    ignore_patterns = decisions_mod.load_ignore_patterns(ignore_path)
+    paths = [
+        p for p in args.paths
+        if not decisions_mod.is_ignored(str(p), ignore_patterns)
+    ]
+    if not paths:
+        paths = ["."]
+    findings = audit_mod.audit_files(paths, rule_list, ignore_patterns=ignore_patterns)
+    decisions_path = Path(args.decisions) if args.decisions else decisions_mod.default_decisions_path()
+    dec = decisions_mod.load_decisions(decisions_path)
+    findings, hidden = decisions_mod.filter_findings(findings, dec)
+
+    # Volume: count lines of auditable files scanned.
+    total_lines = 0
+    files = audit_mod.iter_files(paths)
+    if ignore_patterns:
+        files = [f for f in files if not any(p.search(str(f)) for p in ignore_patterns)]
+    for f in files:
+        try:
+            total_lines += len(f.read_text(encoding="utf-8", errors="replace").splitlines())
+        except OSError:
+            pass
+
+    weighted = 0
+    by_rule: dict[str, int] = {}
+    by_status: dict[str, int] = {"FAIL": 0, "REVIEW": 0}
+    for f in findings:
+        rule = by_id.get(f["rule"], {})
+        w = _IMPACT_WEIGHTS.get(rule.get("priority", "low"), 1)
+        weighted += w
+        by_rule[f["rule"]] = by_rule.get(f["rule"], 0) + 1
+        by_status[f["status"]] = by_status.get(f["status"], 0) + 1
+
+    density = round(weighted / max(total_lines, 1) * 1000, 2)  # per 1000 lines
+    out = {
+        "files_scanned": len(files),
+        "lines_scanned": total_lines,
+        "findings": len(findings),
+        "hidden_by_decisions": hidden,
+        "weighted_score": weighted,
+        "density_per_1000_lines": density,
+        "by_status": by_status,
+        "top_rules": sorted(by_rule.items(), key=lambda x: -x[1])[:10],
+    }
+    if args.json:
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+    else:
+        print(f"Files scanned   : {out['files_scanned']}")
+        print(f"Lines scanned   : {out['lines_scanned']}")
+        print(f"Findings        : {out['findings']} (FAIL: {by_status.get('FAIL', 0)}, REVIEW: {by_status.get('REVIEW', 0)})")
+        if hidden:
+            print(f"Hidden (ACCEPTED decisions) : {hidden}")
+        print(f"Weighted score  : {weighted}")
+        print(f"Density         : {density} per 1000 lines")
+        if by_rule:
+            print("Top rules:")
+            for rid, cnt in out["top_rules"]:
+                title = by_id.get(rid, {}).get("title", "")
+                print(f"  {rid}  x{cnt}  {title}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="green-vibe", description="Green Vibe NR validators")
     ap.add_argument("--root", type=Path, default=None, help="Green Vibe root (default: autodetect)")
@@ -126,7 +223,18 @@ def main(argv=None):
 
     p = sub.add_parser("audit", help="Static audit of paths (deterministic findings)")
     p.add_argument("paths", nargs="+")
+    p.add_argument("--decisions", default=None,
+                   help="Path to .green-vibe/decisions.md (default: .green-vibe/decisions.md or $GREEN_VIBE_DECISIONS)")
+    p.add_argument("--ignore", default=None,
+                   help="Path to .green-vibe/ignore (default: .green-vibe/ignore or $GREEN_VIBE_IGNORE)")
     p.set_defaults(func=cmd_audit)
+
+    p = sub.add_parser("score", help="Weighted finding density per 1000 lines of code")
+    p.add_argument("paths", nargs="*", default=[])
+    p.add_argument("--json", action="store_true", help="JSON output for historisation")
+    p.add_argument("--decisions", default=None)
+    p.add_argument("--ignore", default=None)
+    p.set_defaults(func=cmd_score)
 
     p = sub.add_parser("report", help="Normalized results + pedagogical bilan")
     p.add_argument("--audit", required=True, help="audit JSON file (or '-' for stdin)")

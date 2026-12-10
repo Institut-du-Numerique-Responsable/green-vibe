@@ -21,10 +21,17 @@ green-vibe/
 ├── references/                    3U, measurement, criteria, AI charter
 ├── validators/
 │   ├── green-vibe                 CLI launcher (no installation)
-│   └── green_vibe/                rules, context (selection), audit, report, cli
+│   └── green_vibe/
+│       ├── cli.py                 Command dispatch: select, rules, audit, score, report, index, stats
+│       ├── rules.py               Rule catalog loading and index generation
+│       ├── context.py             File enumeration, scope detection, family selection
+│       ├── audit.py               Static audit engine (masking, pattern matching, special detectors)
+│       ├── decisions.py           Decision register (.green-vibe/decisions.md) and ignore list parser
+│       ├── report.py              Normalised statuses, lean mode, pedagogical bilan renderer
+│       └── detectors/           Special detectors (shebang, nested loops)
 ├── ai.mistral.vibe/
 │   ├── hooks.toml                 post_tool hook (audits what was written, fail-open)
-│   ├── hooks/post_edit.py         Hook implementation
+│   ├── hooks/post_edit.py         Hook implementation (honours GREEN_VIBE_LEAN=audit)
 │   └── knowledge/nr-referentiels/ Knowledge entry (referential routing)
 ├── scripts/                       install.sh
 ├── tests/                         unit + integration + fixtures (fixtures/lang/ per language)
@@ -40,17 +47,28 @@ The commands chain like this, from rule selection to the report.
 project files ──> select ──> selected rule IDs ─┐
       │                                         ├──> report ──> teaching report
       └────────> audit ──> FAIL/REVIEW findings ┘      (text or --json)
+                    │    ▲                              GREEN_VIBE_LEAN=report -> one-line summary
+                    │    └─ .green-vibe/decisions.md (ACCEPTED hides, TODO stays)
+                    │    └─ .green-vibe/ignore (path patterns excluded)
+                    └─ score (weighted density per 1000 lines, --json for history)
                                 ▲
 Vibe write (write_file|edit) ──> post_edit.py hook ──> additional_context
+                                GREEN_VIBE_LEAN=audit -> silence
 ```
 
 - `select` and `audit` write their JSON to **stdout**; `audit` also
   summarises each finding on **stderr** (human-readable, and it leaves the
   redirected JSON intact).
+- `audit` and `score` read `.green-vibe/decisions.md` and `.green-vibe/ignore`
+  from the working directory by default (override with `--decisions` /
+  `--ignore` or `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE`). When the
+  register hides findings, the audit JSON carries `hidden_by_decisions` and
+  `decisions_file`.
 - `report` reads the audit JSON and gives `verified` only to rules passed
-  with `--verified RULE=evidence`.
+  with `--verified RULE=evidence`. `GREEN_VIBE_LEAN=report` replaces the
+  full bilan with a one-line summary.
 - The hook reuses the audit engine on the content the write added, and on
-  nothing else.
+  nothing else. `GREEN_VIBE_LEAN=audit` (or `all`/`1`) silences it.
 
 ## Shared core and adapter
 
@@ -73,6 +91,9 @@ Each choice answers an explicit constraint.
 | JSON index and deterministic selection | No RAG: selection must be fast, explainable, and reproducible |
 | Standard-library Python validators | No dependency, runs anywhere, testable |
 | Five statuses with `verified` reserved | Guards against "declared means compliant": the evidence is the check that ran |
+| Decision register + ignore list in the CLI | A dismissed finding must not come back on every run; the audit reports how many it hid |
+| Weighted score command | Density per 1000 lines, historisable; counts patterns, not joules |
+| Lean mode (`GREEN_VIBE_LEAN`) | Verbose output is a token cost: cut `report`/`audit`/`all` once the rules are known |
 | Fail-open post_tool hook | Guarantees an audit without ever blocking the work |
 | Report in SKILL.md, rendered by `report` | Teaching is mandatory but grounded in real results |
 | Mask strings and comments before detection | Fewer false positives: dead code in a literal isn't code |

@@ -69,9 +69,10 @@ Le plugin fonctionne sans configuration. Options disponibles :
 | Option | Effet |
 |---|---|
 | Désactiver le hook d'audit | Supprimer `ai.mistral.vibe/hooks.toml` de la copie installée (le hook est fail-open, il ne bloque jamais) |
-| Réduire le bruit | Ajouter un fichier `.green-vibe/decisions.md` à la racine du projet audité (`NR-XXX  fichier  ACCEPTED/TODO  raison`). Le modèle le lit avant de relayer un constat déjà tranché ; l'audit CLI, lui, ne le lit pas et continue de remonter le constat |
+| Réduire le bruit | Ajouter `.green-vibe/decisions.md` à la racine du projet audité (`NR-XXX  fichier  ACCEPTED/TODO  raison`). ACCEPTED masque le constat pour cette règle et ce fichier, dans le modèle comme dans l'audit CLI (qui indique combien de constats il a masqués) ; TODO reste visible. `.green-vibe/ignore` liste les motifs de chemins exclus du scan |
 | Forcer des familles | `select --family ai --family infra` pour une tâche hors détection de contexte |
 | Suspendre la mise à jour automatique | `touch ~/.vibe/.green-vibe/no-autoupdate` (le hook de vérification sort immédiatement ; le hook d'audit n'est pas affecté) |
+| Mode économe | Définir `GREEN_VIBE_LEAN=report,audit` (ou `all`) pour alléger la sortie : `report` pour un bilan en une ligne, `audit` pour silencer le hook. La détection reste active |
 
 ## Vérification de l'installation
 

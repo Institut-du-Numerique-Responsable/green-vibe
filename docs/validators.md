@@ -2,7 +2,24 @@
 
 **English** · [Français](fr/validateurs.md)
 
-This page describes the CLI, the audit engine, the statuses, and the hook.
+This page describes the CLI, the audit engine, the decision register, the
+score, the lean mode, the statuses, and the hook.
+
+## Module layout
+
+```
+validators/green_vibe/
+├── cli.py         argparse dispatch: select, rules, audit, score, report, index, stats
+├── rules.py       loads rules/core/*.json, rules/lang/*.json, usage.json, tokens.json
+├── context.py     file enumeration, EXT_SCOPES mapping, framework detection, family selection
+├── audit.py       masking per language, regex compilation, file guards, special detectors,
+│                  audit_files(paths, rules, ignore_patterns), audit_text(text, filename, rules)
+├── decisions.py   load_decisions(path) -> {(rule, file): status}
+│                  load_ignore_patterns(path) -> [re.Pattern]
+│                  filter_findings(findings, decisions) -> (kept, hidden_count)
+├── report.py      results_from_audit, mark_verified, bilan (with lean_on("report")), render_report
+└── detectors/     special detectors (shebang_strict, nested_loops)
+```
 
 ## Overview
 
@@ -13,7 +30,8 @@ installation, provides these commands.
 |---|---|
 | `select <paths> [--family f]` | Context analysis, families, selected rules |
 | `rules <filter>` | Compact view of the sheets (what/why/how/verify/auto/origin) |
-| `audit <paths>` | Static audit: `FAIL`/`REVIEW` findings per file:line |
+| `audit <paths> [--decisions f] [--ignore f]` | Static audit: `FAIL`/`REVIEW` findings per file:line, honouring the decision register and ignore list |
+| `score <paths> [--json] [--decisions f] [--ignore f]` | Weighted finding density per 1000 lines of code |
 | `report --audit f [--selected ids] [--verified R=evidence] [--mode m]` | Normalised results and teaching report |
 | `index [--out f]` | Regenerates `rules/index.json` (or `f`) |
 | `stats` | Catalog statistics |
@@ -25,6 +43,9 @@ Common options and behaviour:
 - `select --family f` can be repeated (`--family ai --family infra`).
 - `rules` filters by ID or family substring (`rules data`,
   `rules NR-DATA-004`); with no argument, it lists the whole catalog.
+- `audit --decisions` / `--ignore` point at the decision register and ignore
+  list; they default to `.green-vibe/decisions.md` and `.green-vibe/ignore`
+  at the working directory, or `$GREEN_VIBE_DECISIONS` / `$GREEN_VIBE_IGNORE`.
 - `report --json` prints the full report (results, findings, and report text)
   instead of the report text alone. Without `--selected`, the report covers
   the rules that have at least one finding.
@@ -33,6 +54,9 @@ Common options and behaviour:
 - Output: JSON on stdout; `audit` also summarises each finding on stderr.
   Every command exits with code 0, findings or not: the audit informs, it
   doesn't block.
+- Lean mode: `GREEN_VIBE_LEAN=report` makes the report print a one-line
+  summary instead of the full bilan; `audit` silences the post-edit hook;
+  `all` or `1` disables everything. Detection and findings stay active.
 
 ## Audit engine
 
@@ -82,6 +106,29 @@ content. The hook audits only what was written (not the whole file) and hands
 the candidates back to the model through `additional_context`. It stays
 silent when there's nothing to report, fails open on any error, and times out
 after 20 s. To turn it off, remove `hooks.toml` from the installed copy.
+`GREEN_VIBE_LEAN=audit` silences its output entirely.
+
+## Decision register and ignore list
+
+`audit` and `score` read two files at the project root by default:
+
+- `.green-vibe/decisions.md` — one decision per line:
+  `NR-XXX  path/to/file  ACCEPTED|TODO  reason`. `ACCEPTED` hides the finding
+  for that rule and file only; `TODO` stays visible (a debt taken on
+  deliberately is not an exemption). The audit JSON reports
+  `hidden_by_decisions` and the register path when anything was hidden.
+- `.green-vibe/ignore` — one grep -E pattern per line; matching files are
+  excluded from the scan after directory expansion (test suites, rule
+  catalogs). Override both with `--decisions` / `--ignore` or the
+  `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE` environment variables.
+
+## Score
+
+`score <paths>` counts findings, weights them by rule priority
+(high=3, medium=2, low=1), and reports the density per 1000 lines of code
+scanned. `--json` prints one line for historisation. A score counts known
+patterns, not joules: compare runs over time, never to zero, and confront
+the density with a real runtime measurement.
 
 ## Documented limits
 

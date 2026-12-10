@@ -66,6 +66,45 @@ Rules with `automation: none` (process rules) are checked by the test,
 measurement, or review named in their `verify` field. Until that check runs,
 the status stays `not_tested`; `verified` requires an execution.
 
+### Decision register and ignore list
+
+The audit reads two files from the project root by default:
+
+- `.green-vibe/decisions.md` — settled trade-offs, one per line:
+  `NR-XXX  path/to/file  ACCEPTED|TODO  reason`. `ACCEPTED` silences the rule
+  for that file only; the audit JSON reports `hidden_by_decisions`. `TODO`
+  stays visible: a debt taken on deliberately is not an exemption.
+- `.green-vibe/ignore` — grep -E path patterns excluded from the scan
+  (test suites, rule catalogs). Matching is applied after directory expansion.
+
+Override with `--decisions <path>` / `--ignore <path>` or the
+`GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE` environment variables.
+
+### Score
+
+For a weighted density over a whole tree:
+
+```bash
+python3 "$GV/validators/green-vibe" score src/              # human-readable
+python3 "$GV/validators/green-vibe" score src/ --json       # historisable
+```
+
+Findings are weighted by rule priority (high=3, medium=2, low=1) and
+reported as a density per 1000 lines of code scanned. A score counts known
+patterns, not joules: compare runs over time, never to zero.
+
+### Lean mode
+
+`GREEN_VIBE_LEAN` cuts verbose output (comma-separated, case-insensitive):
+
+| Value | Effect |
+|---|---|
+| `report` | the bilan prints a one-line summary instead of the full report |
+| `audit` | the post-edit hook sends nothing |
+| `all` or `1` | both of the above |
+
+Detection and findings stay active in every mode.
+
 ## 4. Write the teaching report
 
 Build the normalised results and the report:

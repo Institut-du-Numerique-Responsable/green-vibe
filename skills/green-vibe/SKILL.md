@@ -108,6 +108,23 @@ Rules with `automation: none` are process rules: for those, the check is the
 test, measurement or review the `verify` field names. Run it, or mark it
 `not_tested`.
 
+The audit reads `.green-vibe/decisions.md` and `.green-vibe/ignore` at the
+project root by default (override with `--decisions` / `--ignore` or the
+`GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE` environment variables).
+`ACCEPTED` entries in the register silence a rule for that file only and the
+audit reports how many findings it hid. Ignore patterns exclude files from
+the scan entirely (test suites, rule catalogs).
+
+For a weighted density over a whole tree, use `score`:
+
+```bash
+python3 "$GV/validators/green-vibe" score <paths>            # human-readable
+python3 "$GV/validators/green-vibe" score <paths> --json     # one line, historisable
+```
+
+A score counts known patterns, not joules: a lower density means fewer
+detectable patterns, not less energy. Compare to a previous run, never to zero.
+
 ### 4. Report and teach (mandatory, every significant intervention)
 
 Build the normalized results, declaring as `verified` only what actually ran
@@ -163,7 +180,15 @@ facts; the `why`/`limits` of the rule sheets are the teaching material.
 
 If the project has a `.green-vibe/decisions.md`, record settled trade-offs
 there (`NR-XXX  file  ACCEPTED/TODO  reason`) and read it before relaying a
-finding the team has already answered.
+finding the team has already answered. The CLI audit reads it too and hides
+`ACCEPTED` findings, reporting how many it hid. `.green-vibe/ignore` lists
+path patterns excluded from the scan (test suites, rule catalogs).
+
+**Lean mode.** `GREEN_VIBE_LEAN` cuts verbose output one section at a time
+(comma-separated, case-insensitive): `report` skips the full bilan for a
+one-line summary, `audit` silences the post-edit hook output, `all` (or `1`)
+disables everything. Set it in the environment or in Vibe settings. Detection
+and findings stay active either way.
 
 ## Sobriété of Vibe itself
 

@@ -6,6 +6,19 @@ This file records the changes in each version (SemVer).
 
 ## Unreleased
 
+- Decision register and ignore list wired into the CLI: `audit` and `score`
+  read `.green-vibe/decisions.md` (ACCEPTED hides a finding for that file,
+  TODO stays visible) and `.green-vibe/ignore` (path patterns excluded from
+  the scan, applied after directory expansion). Override with `--decisions` /
+  `--ignore` or `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE`. The audit JSON
+  reports `hidden_by_decisions` and the register path when anything was hidden.
+- `score` command: weighted finding density per 1000 lines of code
+  (high=3, medium=2, low=1), with `--json` for historisation. A score counts
+  known patterns, not joules.
+- Lean mode `GREEN_VIBE_LEAN` (comma-separated, case-insensitive): `report`
+  replaces the full bilan with a one-line summary, `audit` silences the
+  post-edit hook output, `all` or `1` disables everything. Detection and
+  findings stay active either way.
 - Sober installer: `rsync --delete --delete-excluded` replaces the full copy,
   so the installed tree carries only what the plugin loads and prunes files
   removed upstream. Development artifacts (`.git`, `tests/`, `evals/`,

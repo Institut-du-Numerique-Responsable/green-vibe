@@ -6,11 +6,16 @@ Statuses (normalized):
   not_applicable         the rule does not apply to this intervention, with reason
   not_tested             applied but no check was executed
   manual_review_required a candidate finding that context must settle
+
+Lean mode (GREEN_VIBE_LEAN): cuts verbose blocks one by one or all together.
+  report  -> skip the full bilan, print a one-line summary only
+  all     -> all of the above
 """
 
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter
 from datetime import datetime, timezone
 
@@ -23,6 +28,16 @@ VALID_STATUSES = (
     "not_tested",
     "manual_review_required",
 )
+
+
+def lean_on(section: str) -> bool:
+    """True when GREEN_VIBE_LEAN disables the given section (report, audit, brief, all)."""
+    val = os.environ.get("GREEN_VIBE_LEAN", "")
+    val = val.replace(" ", "").lower()
+    if not val:
+        return False
+    parts = {p.strip() for p in val.split(",")}
+    return "all" in parts or "1" in parts or section in parts
 
 
 def results_from_audit(findings: list[dict], selected: list[str], rules_by_id: dict,
@@ -82,6 +97,19 @@ def mark_verified(results: list[dict], verified: dict[str, str]) -> list[dict]:
 def bilan(results: list[dict], intervention: str, mode: str = "pedagogique") -> str:
     """Render the French pedagogical report (BILAN NUMERIQUE RESPONSABLE)."""
     counts = Counter(r["status"] for r in results)
+
+    # Lean mode: report section disabled -> one-line summary only.
+    if lean_on("report"):
+        total = len(results)
+        v = counts.get("verified", 0)
+        f = counts.get("failed", 0)
+        r = counts.get("manual_review_required", 0)
+        return (
+            f"🌱 BILAN NR (mode économe) : {total} règles évaluées, "
+            f"{v} vérifiées, {f} en échec, {r} à examiner. "
+            f"GREEN_VIBE_LEAN=report désactive ce bilan."
+        )
+
     verified = [r for r in results if r["status"] == "verified"]
     failed = [r for r in results if r["status"] == "failed"]
     review = [r for r in results if r["status"] == "manual_review_required"]

@@ -9,9 +9,14 @@ turn. Silence when there is nothing to report.
 
 Fail-open by construction: any error exits 0 with no output, so the hook can
 never block the work.
+
+Lean mode: GREEN_VIBE_LEAN=audit sends one line per finding instead of the
+full block with recommendations. GREEN_VIBE_LEAN=all (or "1") also disables
+the hook output entirely.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -20,6 +25,14 @@ sys.path.insert(0, str(ROOT / "validators"))
 
 from green_vibe import audit as audit_mod  # noqa: E402
 from green_vibe import rules as rules_mod  # noqa: E402
+
+
+def _lean_on(section: str) -> bool:
+    val = os.environ.get("GREEN_VIBE_LEAN", "").replace(" ", "").lower()
+    if not val:
+        return False
+    parts = {p.strip() for p in val.split(",")}
+    return "all" in parts or "1" in parts or section in parts
 
 
 def added_text(tool_input: dict) -> tuple[str, str] | None:
@@ -35,6 +48,8 @@ def added_text(tool_input: dict) -> tuple[str, str] | None:
 
 
 def main() -> int:
+    if _lean_on("audit"):
+        return 0
     try:
         payload = json.load(sys.stdin)
     except Exception:

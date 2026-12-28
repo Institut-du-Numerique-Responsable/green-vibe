@@ -234,9 +234,16 @@ def _rule_patterns(rule: dict) -> list[dict]:
     return detect.get("patterns", [])
 
 
-def audit_files(paths: list[str | Path], rules: list[dict]) -> list[dict]:
-    """Scan the given files and return findings (candidates and confirmed)."""
+def audit_files(paths: list[str | Path], rules: list[dict],
+                ignore_patterns: list | None = None) -> list[dict]:
+    """Scan the given files and return findings (candidates and confirmed).
+
+    `ignore_patterns` is an optional list of compiled regexes; files whose
+    path matches any of them are skipped after directory expansion.
+    """
     files = iter_files(paths)
+    if ignore_patterns:
+        files = [f for f in files if not any(p.search(str(f)) for p in ignore_patterns)]
     findings = []
     compiled = _compile_rules(rules)
     for path in files:

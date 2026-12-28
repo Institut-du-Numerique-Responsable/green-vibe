@@ -1,4 +1,4 @@
-# Utilisation : le pipeline
+# Utiliser Green Vibe : de la demande au bilan
 
 [English](../usage.md) · **Français**
 
@@ -65,6 +65,48 @@ ou `REVIEW` (candidat que le contexte doit trancher), fichier:ligne, note
 Les règles `automation: none` (règles de processus) se vérifient par le test,
 la mesure ou la revue nommée dans leur champ `verify`. Sans exécution, le
 statut reste `not_tested`, et `verified` exige une exécution.
+
+### Registre de décisions et liste d'exclusion
+
+L'audit lit deux fichiers depuis la racine du projet par défaut :
+
+- `.green-vibe/decisions.md` : arbitrages tranchés, un par ligne :
+  `NR-XXX  chemin/fichier  ACCEPTED|TODO  raison`. `ACCEPTED` masque la règle
+  pour ce fichier seul ; le JSON d'audit rapporte `hidden_by_decisions`. `TODO`
+  reste visible : une dette assumée n'est pas une exemption.
+- `.green-vibe/ignore` : motifs grep -E de chemins exclus du scan (suites de
+  tests, catalogues de règles). Le filtrage s'applique après expansion des
+  répertoires.
+
+Surchargez par `--decisions <chemin>` / `--ignore <chemin>` ou les variables
+`GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE`.
+
+### Score
+
+Pour une densité pondérée sur tout un arbre :
+
+```bash
+python3 "$GV/validators/green-vibe" score src/              # lisible
+python3 "$GV/validators/green-vibe" score src/ --json       # historisable
+```
+
+Les constats sont pondérés par priorité (high=3, medium=2, low=1) et
+rapportés en densité pour 1000 lignes de code scannées. Un score compte des
+motifs connus, pas des joules : comparez les exécutions dans le temps, jamais
+à zéro.
+
+### Mode économe
+
+`GREEN_VIBE_LEAN` allège la sortie verbeuse (séparé par virgules, insensible
+à la casse) :
+
+| Valeur | Effet |
+|---|---|
+| `report` | le bilan affiche un résumé d'une ligne au lieu du rapport complet |
+| `audit` | le hook post-edit n'émet rien |
+| `all` ou `1` | les deux ci-dessus |
+
+La détection et les constats restent actifs dans tous les modes.
 
 ## 4. Bilan pédagogique
 

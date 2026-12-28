@@ -1,9 +1,8 @@
-# The rule catalog
+# The Green Vibe eco-design rule catalog
 
 **English** · [Français](fr/regles.md)
 
-This page describes what the catalog contains, the schema of a rule sheet,
-and how the catalog is governed.
+The Green Vibe catalog gathers Sustainable IT rules in JSON: cross-cutting families, languages, frameworks, use of Vibe and token sobriety. This page describes its content, the rule sheet schema and its governance.
 
 ## Content
 

@@ -1,8 +1,8 @@
-# La base de règles
+# Le catalogue de règles d'écoconception de Green Vibe
 
 [English](../rules.md) · **Français**
 
-Cette page décrit le contenu du catalogue, le schéma d'une fiche et sa gouvernance.
+Le catalogue de Green Vibe réunit des règles de Numérique Responsable en JSON : familles transverses, langages, frameworks, usage de Vibe et sobriété des tokens. Cette page décrit son contenu, le schéma d'une fiche et sa gouvernance.
 
 ## Contenu
 

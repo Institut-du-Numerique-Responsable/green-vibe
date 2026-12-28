@@ -83,7 +83,14 @@ Green Vibe supports the agent at each step of a code change.
 - **Executable verification**: a deterministic static audit (164 rules with
   detection, regex plus special detectors), masking of strings and comments
   to avoid false positives, and normalised statuses (`verified` only when the
-  check ran).
+  check ran). The audit reads `.green-vibe/decisions.md` (ACCEPTED hides a
+  finding for that file, the JSON reports how many were hidden) and
+  `.green-vibe/ignore` (path patterns excluded from the scan).
+- **Score**: `score <paths>` weights findings by priority (high=3, medium=2,
+  low=1) and reports a density per 1000 lines of code, `--json` for history.
+  A score counts known patterns, not joules.
+- **Lean mode**: `GREEN_VIBE_LEAN=report` prints a one-line bilan instead of
+  the full report; `audit` silences the post-edit hook; `all` disables both.
 - **Mandatory teaching report**: after each significant change, a report
   that cites the rules applied and verified during that change.
 - **Post-edit hook** (fail-open): the audit runs even if the model forgets,
@@ -108,6 +115,7 @@ Run the validators directly:
 python3 validators/green-vibe stats
 python3 validators/green-vibe select src/
 python3 validators/green-vibe audit src/ > /tmp/audit.json
+python3 validators/green-vibe score src/ --json
 python3 validators/green-vibe report --audit /tmp/audit.json --intervention "..."
 ```
 
@@ -129,8 +137,13 @@ Each document covers one part of the plugin. French translations live in
 
 | Document | Content |
 |---|---|
+| [docs/README.md](docs/README.md) | Guide home: every page, for users and contributors |
 | [docs/installation.md](docs/installation.md) | Installation, configuration, updates |
 | [docs/usage.md](docs/usage.md) | Pipeline, report modes, examples |
+| [docs/read-an-audit.md](docs/read-an-audit.md) | Findings, report statuses, what to fix first |
+| [docs/recipes.md](docs/recipes.md) | Commands ready to copy |
+| [docs/faq.md](docs/faq.md) | Answers to common questions |
+| [docs/write-a-rule.md](docs/write-a-rule.md) | A rule, from JSON to test |
 | [docs/architecture.md](docs/architecture.md) | Architecture, shared core, product integration |
 | [docs/rules.md](docs/rules.md) | Rule catalog, governance, versioning |
 | [docs/validators.md](docs/validators.md) | Audit engine, statuses, traceability |
@@ -152,3 +165,8 @@ Green Vibe helps you decide; it replaces neither an audit nor a measurement.
 
 Code: Apache-2.0. Rules and documentation: CC BY 4.0. See [LICENSE](LICENSE),
 [NOTICE](NOTICE), and `LICENSES/`.
+
+> A beginning is the time for taking the most delicate care that the balances
+> are correct.
+>
+> Frank Herbert, *Dune* (1965)

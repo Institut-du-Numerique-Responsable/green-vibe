@@ -1,8 +1,8 @@
-# Installation and configuration
+# Install and configure Green Vibe in Mistral Vibe
 
 **English** · [Français](fr/installation.md)
 
-This page explains how to install, configure, update, and remove Green Vibe.
+Green Vibe installs as a Mistral Vibe plugin with `./scripts/install.sh`, for your account or for one project. This page also covers configuration, updates and removal.
 
 ## Prerequisites
 
@@ -67,10 +67,11 @@ The plugin works without configuration. The following options are available.
 
 | Option | Effect |
 |---|---|
-| Turn off the audit hook | Remove `ai.mistral.vibe/hooks.toml` from the installed copy (the hook is fail-open and never blocks) |
-| Reduce noise | Add a `.green-vibe/decisions.md` file at the root of the audited project (`NR-XXX  file  ACCEPTED/TODO  reason`). The model reads it before relaying a finding the team already settled; the CLI audit doesn't read it and keeps reporting the finding |
+| Turn off the audit hook | Remove `ai.mistral.vibe/hooks.toml` from the installed copy (the hook is fail-open and never blocks). This also turns off automatic updates, and `install.sh update` restores the file |
+| Reduce noise | Add a `.green-vibe/decisions.md` at the root of the audited project (`NR-XXX  file  ACCEPTED/TODO  reason`). ACCEPTED silences the rule for that file in both the model's reading and the CLI audit (which reports how many findings it hid); TODO stays visible. `.green-vibe/ignore` lists path patterns excluded from the scan entirely |
 | Force families | `select --family ai --family infra` for a task the context detection doesn't cover |
 | Pause auto-update | `touch ~/.vibe/.green-vibe/no-autoupdate` (the check hook exits immediately; the audit hook is unaffected) |
+| Lean mode | Set `GREEN_VIBE_LEAN=report,audit` (or `all`) to cut verbose output: `report` for a one-line bilan, `audit` to silence the hook. Detection stays active |
 
 ## Check the installation
 

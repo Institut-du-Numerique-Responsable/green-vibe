@@ -1,8 +1,8 @@
-# Maintenance et contribution
+# Contribuer à Green Vibe
 
 [English](../maintenance.md) · **Français**
 
-Cette page décrit comment tester, faire évoluer et contribuer au catalogue.
+Vous pouvez contribuer à Green Vibe en corrigeant le moteur, une règle ou la documentation. Cette page décrit les tests, le cycle de version et la façon de modifier le catalogue.
 
 ## Tests
 
@@ -57,3 +57,18 @@ Toute contribution respecte ces exigences :
    fonde, sinon elle n'entre pas.
 5. Les contributions de code (validateurs, hook, tests) suivent les mêmes
    exigences : stdlib uniquement, tests, fail-open pour le hook.
+
+## Documentation et wiki
+
+`docs/` contient la source du guide. Le wiki GitHub en est une copie : modifiez
+les fichiers ici, car la copie suivante écrase toute édition faite dans le
+wiki. Chaque page existe dans les deux langues et figure dans `PAGES`, dans
+`scripts/publish-wiki.py`. `tests/unit/test_docs.py` refuse une traduction
+manquante, un lien cassé ou un nombre de règles périmé.
+
+Après une fusion, un mainteneur met le wiki à jour :
+
+```bash
+python3 scripts/publish-wiki.py          # liste les pages
+python3 scripts/publish-wiki.py --push   # remplace le contenu du wiki
+```

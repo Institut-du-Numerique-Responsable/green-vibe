@@ -4,8 +4,21 @@
 
 This file records the changes in each version (SemVer).
 
-## Unreleased
+## 1.0.0 (2026-12-28)
 
+- Decision register and ignore list wired into the CLI: `audit` and `score`
+  read `.green-vibe/decisions.md` (ACCEPTED hides a finding for that file,
+  TODO stays visible) and `.green-vibe/ignore` (path patterns excluded from
+  the scan, applied after directory expansion). Override with `--decisions` /
+  `--ignore` or `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE`. The audit JSON
+  reports `hidden_by_decisions` and the register path when anything was hidden.
+- `score` command: weighted finding density per 1000 lines of code
+  (high=3, medium=2, low=1), with `--json` for historisation. A score counts
+  known patterns, not joules.
+- Lean mode `GREEN_VIBE_LEAN` (comma-separated, case-insensitive): `report`
+  replaces the full bilan with a one-line summary, `audit` silences the
+  post-edit hook output, `all` or `1` disables everything. Detection and
+  findings stay active either way.
 - Sober installer: `rsync --delete --delete-excluded` replaces the full copy,
   so the installed tree carries only what the plugin loads and prunes files
   removed upstream. Development artifacts (`.git`, `tests/`, `evals/`,
@@ -40,7 +53,13 @@ This file records the changes in each version (SemVer).
   ignores a concatenated table name or prefix (`$wpdb->prefix`), the false
   positive fixed in green-claude #56. Regression tests cover that case and a
   multi-line `return`.
-- 312 rules. Tests: 71.
+- Guide in English and French: seven new pages per language in `docs/` (home,
+  reading an audit, recipes, frameworks, token sobriety, FAQ, writing a rule).
+  `scripts/publish-wiki.py` copies `docs/` to the GitHub wiki.
+- Docs fixed: special detectors return `REVIEW`, and the architecture page
+  covers the update hook and its `git fetch`. Deleting `hooks.toml` also
+  stops automatic updates.
+- 312 rules. Tests: 89.
 
 ## 0.2.2 (2026-10-17)
 

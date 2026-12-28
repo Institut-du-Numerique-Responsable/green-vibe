@@ -5,8 +5,22 @@
 Ce fichier consigne les évolutions de chaque version (SemVer). Traduction
 française de [CHANGELOG.md](CHANGELOG.md).
 
-## Non publié
+## 1.0.0 (2026-12-28)
 
+- Registre de décisions et liste d'exclusion branchés dans le CLI : `audit`
+  et `score` lisent `.green-vibe/decisions.md` (ACCEPTED masque un constat
+  pour ce fichier, TODO reste visible) et `.green-vibe/ignore` (motifs de
+  chemins exclus du scan, appliqués après expansion des répertoires).
+  Surcharge par `--decisions` / `--ignore` ou `GREEN_VIBE_DECISIONS` /
+  `GREEN_VIBE_IGNORE`. Le JSON d'audit indique `hidden_by_decisions` et le
+  chemin du registre quand des constats ont été masqués.
+- Commande `score` : densité de constats pondérée pour 1000 lignes de code
+  (high=3, medium=2, low=1), avec `--json` pour l'historisation. Un score
+  compte des motifs connus, pas des joules.
+- Mode économe `GREEN_VIBE_LEAN` (séparé par virgules, insensible à la casse)
+  : `report` remplace le bilan complet par un résumé en une ligne, `audit`
+  silience la sortie du hook post-edit, `all` ou `1` désactive tout. La
+  détection et les constats restent actifs dans tous les cas.
 - Installeur sobre : `rsync --delete --delete-excluded` remplace la copie
   complète, la copie installée ne porte que ce que le plugin charge et
   supprime les fichiers retirés en amont. Les artefacts de développement
@@ -47,7 +61,14 @@ française de [CHANGELOG.md](CHANGELOG.md).
   ignore un nom de table ou un préfixe concaténé (`$wpdb->prefix`), le faux
   positif corrigé dans green-claude #56. Des tests de non-régression
   couvrent ce cas et un `return` multi-lignes.
-- 312 règles. Tests : 71.
+- Guide en français et en anglais : sept nouvelles pages par langue dans
+  `docs/` (accueil, lire un audit, recettes, référentiels, sobriété des tokens,
+  questions fréquentes, écrire une règle). `scripts/publish-wiki.py` recopie
+  `docs/` dans le wiki GitHub.
+- Documentation corrigée : les détecteurs spéciaux rendent `REVIEW`, et la page
+  Architecture décrit le hook de mise à jour et son `git fetch`. Supprimer
+  `hooks.toml` coupe aussi la mise à jour automatique.
+- 312 règles. Tests : 89.
 
 ## 0.2.2 (2026-10-17)
 

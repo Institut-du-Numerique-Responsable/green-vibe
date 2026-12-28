@@ -2,33 +2,20 @@
 
 **English** · [Français](fr/regles.md)
 
-The Green Vibe catalog gathers Sustainable IT rules in JSON: cross-cutting families, languages, frameworks, use of Vibe and token sobriety. This page describes its content, the rule sheet schema and its governance.
+The Green Vibe catalog holds 312 Sustainable IT rules, written in JSON and grouped by family, language or usage. This reference page describes what it contains, the fields of a rule sheet, the principles that govern how it evolves and the details you need to add a language rule.
 
 ## Content
 
-The catalog has three parts.
-
-- **13 cross-cutting families** (`rules/core/`): strategy, service,
-  architecture, ux, content, frontend, backend, data, api, infra, algo, ai,
-  and measure. They cover the 9 RGESN 2024 families.
+- **13 cross-cutting families** (`rules/core/`): strategy, service, architecture, ux, content, frontend, backend, data, api, infra, algo, ai and measure. They cover the 9 RGESN 2024 families.
 - **25 language and framework catalogs** (`rules/lang/`):
-  - languages: python, javascript (JS/TS), java, sql, html-css, shell, go,
-    rust, php, ruby, csharp, kotlin, swift, c, cpp, scala, julia, nim, and zig
-  - frameworks: react, vue, angular, svelte, solid, and astro. They share the
-    JS/TS extensions, so `select` keeps them based on the detected framework
-    (file name, import) rather than the extension alone.
-- **25 usage practices** (`rules/usage.json`): lean, reliable, and ethical
-  use of Vibe itself (brief, context, `/compact`, `/branch`, `/rewind`,
-  model choice, subagents, bounded headless runs, least privilege, AGENTS.md,
-  skills, and inclusive content).
-- **30 token sobriety rules** (`rules/tokens.json`, NR-TOK-001 to 030):
-  replies, context, operations, model choice, quality and measurement. Like
-  usage practices, they are conversation-scoped and never auto-selected;
-  view them with `rules tokens`.
+  - languages: python, javascript (JS/TS), java, sql, html-css, shell, go, rust, php, ruby, csharp, kotlin, swift, c, cpp, scala, julia, nim and zig
+  - frameworks: react, vue, angular, svelte, solid and astro. They share the JS/TS extensions, so `select` recognises them by file name or imports, as the extension alone is not enough.
+- **25 usage practices** (`rules/usage.json`) for using Vibe in a lean, reliable and ethical way: brief, context, `/compact`, `/branch`, `/rewind`, model choice, subagents, bounded headless runs, least privilege, AGENTS.md, skills and inclusive content.
+- **30 token sobriety rules** (`rules/tokens.json`, NR-TOK-001 to 030): replies, context, operations, model choice, quality and measurement.
+
+The last two sets are about the conversation and are never selected automatically. Print them with `rules usage` and `rules tokens`.
 
 ## Rule sheet schema
-
-Each rule carries the required metadata.
 
 | Field | Content |
 |---|---|
@@ -46,58 +33,44 @@ Each rule carries the required metadata.
 | `rgesn` | Related RGESN criterion when one applies (otherwise null) |
 | `see` | Related rules and references |
 
-NR-* identifiers are Green Vibe identifiers, not official criterion numbers;
-the official criterion appears in `rgesn` and `origin`.
+NR-* identifiers belong to Green Vibe and do not match official criterion numbers. For those, look at `rgesn` and `origin`.
 
 ## Governance
 
-These principles govern how the catalog evolves.
+**Provenance.** Each sheet carries `INR` and the frameworks it applies (RGESN, RGAA, WCAG…). It cites a framework only if it does apply the criterion.
 
-- **Provenance**: each sheet carries `INR` and the referentials it applies
-  (RGESN, RGAA, WCAG…). A sheet cites a referential only if it applies that
-  criterion.
-- **Versioning**: a version per catalog (`version` at the top of the file)
-  and a plugin version (`VERSION`, `plugin.json`). SemVer: a sheet fix bumps
-  the patch, a new rule the minor, and a schema change the major.
-  `CHANGELOG.md` records the changes.
-- **Validation status**: the INR validates the sheets. An external
-  contribution starts as a draft and joins the catalog only after review and
-  validation.
-- **Contradictions**: never merge silently. When two rules diverge, the sheet
-  takes a position and records the divergence in `limits`.
-- **Deprecation**: a dropped rule stays in the catalog with
-  `status: deprecated` (once introduced) or leaves with a `CHANGELOG` entry;
-  IDs are never reused.
+**Validation.** INR validates the sheets. An external contribution starts as a draft and joins the catalog after review and validation.
+
+**Versions.** Each catalog has its own version, at the top of the file, and so does the plugin (`VERSION`, `plugin.json`). Under SemVer, fixing a sheet bumps the patch, adding a rule bumps the minor version and changing the schema bumps the major one. `CHANGELOG.md` records the changes.
+
+**Contradictions.** When two rules diverge, we don't merge them silently: the sheet takes a position and records the divergence in `limits`.
+
+**Deprecation.** A dropped rule stays in the catalog with `status: deprecated` (once that field is introduced) or leaves it with a `CHANGELOG` entry. Its ID is never reused.
 
 ## Add a rule (language scope)
 
-Follow these steps to add a language rule:
+[Write a rule](write-a-rule.md) shows a complete example. These are the technical points it leaves out.
 
-1. Write the sheet in `rules/lang/<language>.json` with every field. A new
-   language also needs its extension in `EXT_SCOPES`, its masking in
-   `audit.mask_text`, and its family in `context._lang_family_scopes` (or
-   `FRAMEWORK_FAMILIES` for a framework).
-2. If it can be automated, add the `pattern` with a `scope` and a `note` that
-   states its limits precisely (the catalog lives with its declared false
-   positives). Three file-level guards reduce noise:
-   - `exclude_file`: regexes read on the masked text. A match means the code
-     already handles the concern (`defer resp.Body.Close()`,
-     `takeUntilDestroyed`…) and silences the pattern. A call quoted in a
-     comment doesn't count.
-   - `exclude_import`: regexes read on the raw text. An import rules the
-     pattern out (another framework, a virtualisation library).
-   - `require_file`: regexes read on the raw text. The pattern applies only
-     if the file contains one of them (an `@angular/core` or `solid-js`
-     import…).
+1. Write the sheet in `rules/lang/<language>.json`, with every field. A new language also needs its extension in `EXT_SCOPES`, its masking in `audit.mask_text` and its family in `context._lang_family_scopes` (or `FRAMEWORK_FAMILIES` for a framework).
+2. If the rule can be automated, add the pattern with a `scope` and a `note` that states its limits precisely. The catalog accepts false positives as long as they are declared.
+3. Regenerate `rules/index.json` with `python3 validators/green-vibe index`.
+4. Add a test on a conforming and a non-conforming fixture (`tests/unit/test_lang_catalogs.py`, fixtures in `tests/fixtures/lang/`).
+5. Run the test suite, then update `CHANGELOG.md` and `CHANGELOG.fr.md`.
 
-   A guard acts on the whole file, so keep it precise or it silences real
-   candidates. Guards are case-sensitive (patterns aren't), and the engine
-   evaluates them only once a pattern has a hit. The pattern itself reads the masked text. Two pattern options
-   are available: `"in_loop": true` keeps a hit only inside a for/while body
-   (by indentation), and `"text": "raw"` matches literals too. For line-start
-   indentation, write `^[ \t]*`, never `^\s*`: `\s` swallows newlines and
-   makes the scan quadratic (a test checks this).
-3. Run `python3 validators/green-vibe index` (regenerates `rules/index.json`).
-4. Add a test on a conforming and a non-conforming fixture
-   (`tests/unit/test_lang_catalogs.py`, fixtures in `tests/fixtures/lang/`).
-5. Run the test suite, and update `CHANGELOG.md` and `CHANGELOG.fr.md`.
+### File guards
+
+Three optional guards reduce noise. Each is a list of regular expressions.
+
+| Guard | Text read | Effect |
+|---|---|---|
+| `exclude_file` | Masked | The pattern stays silent if the code already handles the concern (`defer resp.Body.Close()`, `takeUntilDestroyed`…). A call quoted in a comment doesn't count |
+| `exclude_import` | Raw | An import rules the pattern out (another framework, a virtualisation library) |
+| `require_file` | Raw | The pattern applies only if the file contains one of the expressions (an `@angular/core` or `solid-js` import…) |
+
+A guard acts on the whole file, so one that is too broad silences real candidates. Unlike patterns, guards are case-sensitive, and the engine evaluates them only once a pattern has matched.
+
+### Pattern options
+
+A pattern normally reads the masked text; with `"text": "raw"`, it reads literals too. With `"in_loop": true`, it keeps a finding only inside the body of a for or while loop, identified by indentation.
+
+For indentation at the start of a line, write `^[ \t]*` and never `^\s*`: `\s` also swallows newlines, which makes the scan quadratic. A test checks this.

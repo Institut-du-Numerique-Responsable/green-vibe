@@ -2,71 +2,47 @@
 
 **English** · [Français](fr/maintenance.md)
 
-You can contribute to Green Vibe by fixing the engine, a rule or the documentation. This page describes the tests, the release cycle and the way to change the catalog.
+There are several ways to improve Green Vibe: fix the audit engine, propose a rule, or work on the documentation and its translation. This page covers the tests to run, what we expect from a contribution, how versions are released and how this guide relates to the wiki.
 
 ## Tests
 
-The test suite uses the standard library. Run it from the repository root:
+The test suite needs nothing but Python. Run it from the repository root:
 
 ```bash
 python3 -m unittest discover -s tests -t . -p "test_*.py"
 ```
 
-- `tests/unit/test_rules.py`: full sheet schema, unique IDs, every pattern
-  compiles, expected families.
-- `tests/unit/test_select.py`: scope detection, selection by family, usage
-  rules excluded.
-- `tests/unit/test_audit.py`: non-conforming fixtures trigger the expected
-  rules; conforming fixtures produce no finding; FAIL/REVIEW statuses;
-  masking.
-- `tests/unit/test_lang_catalogs.py`: one non-conforming fixture per language
-  and framework triggers the expected rules; conforming Go/Rust fixtures
-  produce no finding; file guards and `in_loop`; selection by detected
-  framework (React vs Solid); linear-time checks (no `^\s` in patterns,
-  large masked blocks in every language).
-- `tests/unit/test_report.py`: normalised statuses, `verified` needs
-  evidence, a FAIL can't be overridden, no unmeasured environmental claim in
-  the report.
-- `tests/integration/test_pipeline.py`: the full select, audit, and report
-  pipeline, the CLI, and the hook (clean input, silence, fail-open).
+| File | What it checks |
+|---|---|
+| `tests/unit/test_rules.py` | The full sheet schema, unique IDs, that every pattern compiles, the expected families |
+| `tests/unit/test_select.py` | Scope detection, selection by family, the exclusion of usage rules |
+| `tests/unit/test_audit.py` | Non-conforming fixtures trigger the expected rules and conforming ones trigger nothing; `FAIL` and `REVIEW` statuses; masking |
+| `tests/unit/test_lang_catalogs.py` | One non-conforming fixture per language and framework triggers the expected rules, and the conforming Go and Rust fixtures trigger none; file guards and `in_loop`; selection by detected framework (React and Solid); linear time (no `^\s` in patterns, large masked blocks in every language) |
+| `tests/unit/test_report.py` | Normalised statuses; `verified` needs evidence and a `FAIL` can't be overridden; the report claims no unmeasured environmental effect |
+| `tests/unit/test_docs.py` | The translations, the links and the rule counts in this guide |
+| `tests/integration/test_pipeline.py` | The whole chain from `select` to the report, the command line and the hook (clean input, silence, fail-open) |
 
-Every change to the catalog or the engine must pass the full suite and
-regenerate `rules/index.json` (`python3 validators/green-vibe index`).
-
-## Release cycle
-
-Versions follow SemVer.
-
-- `VERSION` and `plugin.json` `version` follow SemVer: patch (fixes), minor
-  (new rules), major (schema change).
-- `CHANGELOG.md` and `CHANGELOG.fr.md` are updated for every release.
-- No remote publication without explicit INR approval.
+If you change the catalog or the engine, the full suite must pass and `rules/index.json` must be regenerated with `python3 validators/green-vibe index`.
 
 ## Contribution
 
-Every contribution meets these requirements:
+What we ask for comes down to one thing: anyone should be able to check where a rule comes from and how far its detection can be trusted.
 
-1. A complete sheet with every field (see [rules.md](rules.md)). Rule content
-   and documentation are in English; keep the French translation in sync in
-   `docs/fr/`, `README.fr.md`, `evals/README.fr.md`, and `CHANGELOG.fr.md`.
-2. Every automatable rule has a `note` that describes the detector's limits,
-   plus conforming and non-conforming fixtures and a test.
-3. Provenance (`origin`) is mandatory; a contribution without a verifiable
-   reference stays a draft until the INR validates it.
-4. An environmental claim in a sheet needs the measurement behind it, or it
-   doesn't go in.
-5. Code contributions (validators, hook, tests) follow the same rules:
-   standard library only, tests, and a fail-open hook.
+1. A sheet has all the fields described in [rules.md](rules.md). Its content is in English, like the main documentation; the French translation follows in `docs/fr/`, `README.fr.md`, `evals/README.fr.md` and `CHANGELOG.fr.md`.
+2. A rule that can be automated explains the limits of its detector in `note`. It comes with a conforming fixture, a non-conforming one and a test.
+3. Provenance (`origin`) is mandatory. Without a verifiable reference, the contribution stays a draft until INR validates it.
+4. A sheet makes an environmental claim only if a measurement backs it.
+5. Code (validators, hook, tests) uses the standard library only and comes with its tests. A hook stays fail-open: an error on its side must never block the user.
+
+## Release cycle
+
+Green Vibe follows SemVer, in `VERSION` and in the `version` field of `plugin.json`. A fix bumps the patch, new rules bump the minor version, and a schema change bumps the major one. `CHANGELOG.md` and `CHANGELOG.fr.md` are updated for every release, and nothing is published without explicit approval from INR.
 
 ## Documentation and wiki
 
-`docs/` holds the source of the guide. The GitHub wiki is a copy: edit the
-files here, because the next copy overwrites any edit made in the wiki. Each
-page exists in both languages and appears in `PAGES`, in
-`scripts/publish-wiki.py`. `tests/unit/test_docs.py` rejects a missing
-translation, a broken link or an outdated rule count.
+The pages you read in the GitHub wiki are a copy of the `docs/` folder. Make your edits in the repository, because the next copy overwrites anything changed in the wiki.
 
-After a merge, a maintainer updates the wiki:
+Each page exists in both languages and is listed in `PAGES`, in `scripts/publish-wiki.py`. The test in `tests/unit/test_docs.py` rejects a missing translation, a broken link or an outdated rule count. After a merge, a maintainer updates the wiki:
 
 ```bash
 python3 scripts/publish-wiki.py          # list the pages

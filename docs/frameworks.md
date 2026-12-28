@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/referentiels.md)
 
-The `NR-*` identifiers belong to Green Vibe. Each sheet cites its provenance in `origin` and, when one exists, the related RGESN criterion in `rgesn`.
+Green Vibe draws its rules from four sources: RGESN 2024 for eco-design, GR491 for responsible design, RGAA and WCAG for accessibility, and Opquast for web quality. The `NR-*` identifiers belong to the project, but each sheet records where the rule comes from, so you can always go back to the original text.
 
 | Framework | Topic | Where to find it |
 |---|---|---|
@@ -11,20 +11,24 @@ The `NR-*` identifiers belong to Green Vibe. Each sheet cites its provenance in 
 | RGAA 4.1 and WCAG 2.2 | Accessibility | `NR-UX-001`, `NR-UX-009` to `NR-UX-012`, `NR-LANG-HTML-003` |
 | Opquast | Web quality | `NR-UX-006`, `NR-API-006`, `NR-LANG-HTML-003` |
 
-## Find the criterion of a rule
+## Find the criterion behind a rule
+
+A sheet lists its sources in `origin` and, when there is one, the matching RGESN criterion in `rgesn`. Both appear when you print the rule:
 
 ```bash
 GV="$HOME/.vibe/plugins/green-vibe"
 python3 "$GV/validators/green-vibe" rules NR-DATA-004
 ```
 
-The last line gives the criterion: `AUTO : partial | RGESN: 7.1 | ORIGIN: INR, RGESN 7.1`.
+Here, the last line reads: `AUTO : partial | RGESN: 7.1 | ORIGIN: INR, RGESN 7.1`.
 
-## What this link proves
+## Does applying a rule make you compliant?
 
-A rule linked to a criterion helps you work on it. It does not prove that your service meets it. For a formal assessment, start from the text of the framework, note its version and keep your evidence.
+No. Applying a rule linked to a criterion moves you forward on that criterion without proving that your service meets it. An RGESN criterion often covers the whole service, whereas a rule looks at one piece of code. For a formal assessment, work from the text of the framework, note the version you used and keep your evidence.
 
-## The guides the agent reads for the task
+## The guides the agent consults
+
+Some questions can't be settled by a coding rule: is this feature worth building at all? Are we entitled to claim this gain? Depending on the task, the agent then opens one of these guides.
 
 | Topic | File |
 |---|---|

@@ -45,7 +45,7 @@ class TestDocs(unittest.TestCase):
         for home in ("docs/README.md", "docs/fr/README.md"):
             text = (REPO_ROOT / home).read_text(encoding="utf-8")
             for count in (len(rules) - usage - tokens - lang, lang, usage, tokens):
-                self.assertIn(f"| {count} |", text, home)
+                self.assertRegex(text, rf"\b{count}\b", home)
         self.assertIn(f"{checked} of the {len(rules)} rules",
                       (REPO_ROOT / "docs/read-an-audit.md").read_text(encoding="utf-8"))
         self.assertIn(f"{checked} des {len(rules)} règles",

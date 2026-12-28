@@ -2,7 +2,7 @@
 
 [English](../frameworks.md) · **Français**
 
-Les identifiants `NR-*` appartiennent à Green Vibe. Chaque fiche cite sa provenance dans `origin` et, s'il existe, le critère RGESN lié dans `rgesn`.
+Les règles de Green Vibe s'inspirent de quatre sources : le RGESN 2024 pour l'écoconception, le GR491 pour la conception responsable, le RGAA et les WCAG pour l'accessibilité, Opquast pour la qualité web. Leurs identifiants `NR-*` appartiennent au projet, mais chaque fiche indique sa provenance pour que vous puissiez revenir au texte d'origine.
 
 | Référentiel | Sujet | Où le retrouver |
 |---|---|---|
@@ -13,18 +13,22 @@ Les identifiants `NR-*` appartiennent à Green Vibe. Chaque fiche cite sa proven
 
 ## Retrouver le critère d'une règle
 
+Le champ `origin` d'une fiche cite ses sources, et le champ `rgesn` le critère correspondant du RGESN lorsqu'il en existe un. Vous les verrez en affichant la règle :
+
 ```bash
 GV="$HOME/.vibe/plugins/green-vibe"
 python3 "$GV/validators/green-vibe" rules NR-DATA-004
 ```
 
-La dernière ligne donne le critère : `AUTO : partial | RGESN: 7.1 | ORIGIN: INR, RGESN 7.1`.
+Ici, la dernière ligne indique : `AUTO : partial | RGESN: 7.1 | ORIGIN: INR, RGESN 7.1`.
 
-## Ce que ce lien prouve
+## Une règle appliquée vaut-elle conformité ?
 
-Une règle liée à un critère vous aide à le travailler. Elle ne prouve pas que votre service le respecte. Pour une évaluation officielle, partez du texte du référentiel, notez sa version et gardez vos preuves.
+Non. Appliquer une règle liée à un critère vous fait avancer sur ce critère, sans prouver que votre service le respecte. Un critère du RGESN porte souvent sur l'ensemble du service, alors qu'une règle regarde un morceau de code. Pour une évaluation officielle, partez du texte du référentiel, notez la version utilisée et gardez vos preuves.
 
-## Les guides que l'agent lit selon la tâche
+## Les guides que l'agent consulte
+
+Certaines questions ne se règlent pas avec une règle de code : faut-il vraiment développer cette fonction ? A-t-on le droit d'annoncer ce gain ? Selon la tâche, l'agent ouvre alors l'un de ces guides, rédigés en anglais.
 
 | Sujet | Fichier |
 |---|---|
@@ -32,5 +36,3 @@ Une règle liée à un critère vous aide à le travailler. Elle ne prouve pas q
 | Mesure et affirmations environnementales | [Mesure](../../references/measurement.md) |
 | Choix du bon référentiel | [Critères](../../references/criteria.md) |
 | Engagements sur l'IA | [Charte IA responsable](../../references/responsible-ai-charter.md) |
-
-Ces fichiers sont en anglais.

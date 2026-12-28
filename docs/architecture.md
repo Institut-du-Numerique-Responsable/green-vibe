@@ -2,11 +2,9 @@
 
 **English** · [Français](fr/architecture.md)
 
-Green Vibe separates a rule core, which knows nothing about Vibe, from the adapter that connects it to Mistral Vibe. This page describes the folders, the data flow and the choices behind them.
+Green Vibe has two parts: a rule core that knows nothing about Mistral Vibe, and an adapter that connects the two. Keeping them apart will let other agents reuse the rules. This page shows the folders, how data moves between the commands and the reason behind each technical choice.
 
 ## Overview
-
-The repository separates the rule core from the Vibe adapter.
 
 ```text
 green-vibe/
@@ -27,8 +25,7 @@ green-vibe/
 │       ├── context.py             File enumeration, scope detection, family selection
 │       ├── audit.py               Static audit engine (masking, pattern matching, special detectors)
 │       ├── decisions.py           Decision register (.green-vibe/decisions.md) and ignore list parser
-│       ├── report.py              Normalised statuses, lean mode, pedagogical bilan renderer
-│       └── detectors/           Special detectors (shebang, nested loops)
+│       └── report.py              Normalised statuses, lean mode, pedagogical bilan renderer
 ├── ai.mistral.vibe/
 │   ├── hooks.toml                 post_tool hook (audits what was written, fail-open)
 │   ├── hooks/post_edit.py         Hook implementation (honours GREEN_VIBE_LEAN=audit)
@@ -39,9 +36,13 @@ green-vibe/
 └── docs/                          English documentation (French in docs/fr/)
 ```
 
-## Data flow
+## Shared core and adapter
 
-The commands chain like this, from rule selection to the report.
+The **core** is `rules/` and `references/`. Its sheets do not mention the agent, except in `rules/usage.json` and `rules/tokens.json`, which are specific to each assistant. You can extract it as it stands to build a Sustainable IT reference shared by several coding agents.
+
+The **adapter** is `skills/`, `ai.mistral.vibe/` and `validators/`. It holds whatever is tied to Vibe: the sequence of steps, the hooks and the shape of the report.
+
+## Data flow
 
 ```text
 project files ──> select ──> selected rule IDs ─┐
@@ -56,51 +57,32 @@ Vibe write (write_file|edit) ──> post_edit.py hook ──> additional_contex
                                 GREEN_VIBE_LEAN=audit -> silence
 ```
 
-- `select` and `audit` write their JSON to **stdout**; `audit` also
-  summarises each finding on **stderr** (human-readable, and it leaves the
-  redirected JSON intact).
-- `audit` and `score` read `.green-vibe/decisions.md` and `.green-vibe/ignore`
-  from the working directory by default (override with `--decisions` /
-  `--ignore` or `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE`). When the
-  register hides findings, the audit JSON carries `hidden_by_decisions` and
-  `decisions_file`.
-- `report` reads the audit JSON and gives `verified` only to rules passed
-  with `--verified RULE=evidence`. `GREEN_VIBE_LEAN=report` replaces the
-  full bilan with a one-line summary.
-- The hook reuses the audit engine on the content the write added, and on
-  nothing else. `GREEN_VIBE_LEAN=audit` (or `all`/`1`) silences it.
+`select` and `audit` write their JSON to **stdout**. `audit` adds a readable summary on **stderr**, which leaves the JSON intact when you redirect it to a file.
 
-## Shared core and adapter
+`audit` and `score` look for `.green-vibe/decisions.md` and `.green-vibe/ignore` in the working directory, unless you give another path with `--decisions` and `--ignore` or the `GREEN_VIBE_DECISIONS` and `GREEN_VIBE_IGNORE` variables. If the register hid any findings, the JSON contains `hidden_by_decisions` and `decisions_file`.
 
-The split is explicit, so other agents can reuse the core later:
+`report` works from that JSON and grants `verified` only to rules passed with `--verified RULE=evidence`. `GREEN_VIBE_LEAN=report` cuts its output to one line.
 
-- **Sustainable IT core**: `rules/` and `references/`. No dependency on Vibe,
-  and no reference to the agent in the sheets (except `rules/usage.json` and `rules/tokens.json`,
-  which is specific to each assistant). You can extract this directory as is
-  into a Sustainable IT referential shared by several coding agents.
-- **Vibe adapter**: `skills/`, `ai.mistral.vibe/`, and `validators/`. It
-  encodes the pipeline, the hooks, and the Vibe-specific report.
+The hook reuses the same engine, but only on the content the write has just added. `GREEN_VIBE_LEAN=audit` (or `all`/`1`) silences it.
 
 ## Design choices
 
-Each choice answers an explicit constraint.
-
 | Choice | Reason |
 |---|---|
-| Agent Plugins 1.0 plugin | Native Vibe format (skills, hooks, and knowledge); matches the INR proposal |
-| JSON index and deterministic selection | No RAG: selection must be fast, explainable, and reproducible |
-| Standard-library Python validators | No dependency, runs anywhere, testable |
-| Five statuses with `verified` reserved | Guards against "declared means compliant": the evidence is the check that ran |
-| Decision register + ignore list in the CLI | A dismissed finding must not come back on every run; the audit reports how many it hid |
-| Weighted score command | Density per 1000 lines, historisable; counts patterns, not joules |
-| Lean mode (`GREEN_VIBE_LEAN`) | Verbose output is a token cost: cut `report`/`audit`/`all` once the rules are known |
-| Fail-open post_tool hook | Guarantees an audit without ever blocking the work |
-| Report in SKILL.md, rendered by `report` | Teaching is mandatory but grounded in real results |
-| Mask strings and comments before detection | Fewer false positives: dead code in a literal isn't code |
+| Agent Plugins 1.0 plugin | It is Vibe's native format (skills, hooks, knowledge) and matches the INR proposal |
+| JSON index and deterministic selection | Selection has to be fast, explainable and reproducible, which RAG does not guarantee |
+| Python validators, standard library | No dependencies, runs anywhere, easy to test |
+| Five statuses, with `verified` reserved | Declaring is not verifying: the evidence is the check that ran |
+| Decision register and ignore list in the CLI | A dismissed finding should not come back on every run; the audit reports how many it hid |
+| Weighted score | A density per 1000 lines can be tracked over time; it counts patterns, not joules |
+| Lean mode (`GREEN_VIBE_LEAN`) | Verbose output costs tokens, so it makes sense to cut it once the rules are known |
+| Fail-open `post_tool` hook | Every write is audited without ever blocking the work |
+| Report described in SKILL.md and rendered by `report` | The explanation is mandatory, but it rests on real results |
+| Masking of strings and comments | Fewer false positives: code quoted in a literal does not run |
 
 ## Vibe capabilities used
 
-The plugin uses only native Vibe capabilities.
+The plugin relies only on what Vibe offers natively.
 
 | Capability | Class | Use |
 |---|---|---|
@@ -114,21 +96,10 @@ The plugin uses only native Vibe capabilities.
 
 ## Product integration (for Mistral teams)
 
-This architecture aims to make native adoption trivial:
+This section is for the Vibe product team and serves as an integration file for any joint work. The architecture was designed so that native adoption takes as little effort as possible.
 
-1. **Zero-code compatibility**: the plugin works with no change to Vibe;
-   installing it means copying a directory.
-2. **Extractable content**: `rules/` and `references/` form a standalone
-   Sustainable IT core (documented JSON), reusable for a native integration
-   (a skill offered at onboarding, the base of a product audit mode) or for a
-   referential shared by several assistants.
-3. **Clear rights**: Apache-2.0 (code) and CC BY 4.0 (content), INR authorship.
-4. **No external service**: no telemetry, no pip or npm dependency; the audit makes
-   no network call. The update hook runs `git fetch` on the source repository
-   at most once a day. Both hooks have an explicit timeout and fail open.
-5. **Proposed channels** (see the INR proposal, levels 1 to 3): a Vibe docs
-   page listing the plugin, the plugin registry, and later a Sustainable IT
-   skill offered by default with co-written agent usage practices.
-
-This document doubles as the integration file for any joint work with the
-Vibe product team.
+1. **No code to change.** The plugin works with Vibe as it is; installing it means copying a directory.
+2. **Content you can extract.** `rules/` and `references/` form a standalone core in documented JSON. It can support a native integration (a skill offered at onboarding, the basis of an audit mode) or a reference shared between assistants.
+3. **Clear rights.** The code is under Apache-2.0, the content under CC BY 4.0, and INR is the author.
+4. **No external service.** There is no telemetry and no pip or npm dependency, and the audit makes no network call. The update hook runs `git fetch` on the source repository at most once a day. Both hooks have an explicit timeout and are fail-open.
+5. **Possible channels** (see the INR proposal, levels 1 to 3): a page in the Vibe documentation that lists the plugin, the plugin registry, and later a Sustainable IT skill offered by default, with usage practices written together.

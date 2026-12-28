@@ -2,11 +2,9 @@
 
 [English](../architecture.md) · **Français**
 
-Green Vibe sépare un socle de règles, sans dépendance à Vibe, de l'adaptateur qui le relie à Mistral Vibe. Cette page décrit les dossiers, le flux de données et les choix qui les justifient.
+Green Vibe se compose de deux parties : un socle de règles, qui ne dépend pas de Mistral Vibe, et un adaptateur qui l'y relie. Cette séparation permettra de réutiliser les règles avec d'autres agents. La page présente les dossiers, le trajet des données et les raisons de chaque choix technique.
 
 ## Vue d'ensemble
-
-Le dépôt sépare le socle de règles de l'adaptateur Vibe.
 
 ```text
 green-vibe/
@@ -27,8 +25,7 @@ green-vibe/
 │       ├── context.py             Énumération des fichiers, détection de scopes, sélection des familles
 │       ├── audit.py               Moteur d'audit (masquage, matching regex, détecteurs spéciaux)
 │       ├── decisions.py           Registre de décisions (.green-vibe/decisions.md) et liste d'exclusion
-│       ├── report.py              Statuts normalisés, mode économe, rendu du bilan pédagogique
-│       └── detectors/           Détecteurs spéciaux (shebang, boucles imbriquées)
+│       └── report.py              Statuts normalisés, mode économe, rendu du bilan pédagogique
 ├── ai.mistral.vibe/
 │   ├── hooks.toml                 Hook post_tool (audit de l'écrit, fail-open)
 │   ├── hooks/post_edit.py         Implémentation du hook (honore GREEN_VIBE_LEAN=audit)
@@ -39,9 +36,13 @@ green-vibe/
 └── docs/                          Documentation anglaise (français dans docs/fr/)
 ```
 
-## Flux de données
+## Socle commun et adaptateur
 
-Les commandes s'enchaînent ainsi, du choix des règles au bilan.
+Le **socle** tient dans `rules/` et `references/`. Ses fiches ne mentionnent pas l'agent, à l'exception de `rules/usage.json` et `rules/tokens.json`, propres à chaque assistant. On peut l'extraire tel quel pour en faire un référentiel de Numérique Responsable commun à plusieurs agents de code.
+
+L'**adaptateur** réunit `skills/`, `ai.mistral.vibe/` et `validators/`. Il porte ce qui est lié à Vibe : l'enchaînement des étapes, les hooks et la forme du bilan.
+
+## Flux de données
 
 ```text
 fichiers du projet ──> select ──> IDs de règles retenues ─┐
@@ -56,51 +57,32 @@ fichiers du projet ──> select ──> IDs de règles retenues ─┐
                                     GREEN_VIBE_LEAN=audit -> silence
 ```
 
-- `select` et `audit` écrivent leur JSON sur **stdout** ; `audit` résume en
-  plus chaque constat sur **stderr** (lisible par l'humain, n'altère pas le
-  JSON redirigé).
-- `audit` et `score` lisent `.green-vibe/decisions.md` et `.green-vibe/ignore`
-  depuis le répertoire de travail par défaut (surcharge par `--decisions` /
-  `--ignore` ou `GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE`). Quand le
-  registre masque des constats, le JSON d'audit porte `hidden_by_decisions`
-  et `decisions_file`.
-- `report` lit le JSON d'audit et n'attribue `verified` qu'aux règles passées
-  par `--verified RULE=preuve`. `GREEN_VIBE_LEAN=report` remplace le bilan
-  complet par un résumé en une ligne.
-- Le hook réutilise le moteur d'audit sur le seul contenu ajouté par
-  l'écriture. `GREEN_VIBE_LEAN=audit` (ou `all`/`1`) le rend silencieux.
+`select` et `audit` écrivent leur JSON sur **stdout**. `audit` ajoute un résumé lisible sur **stderr**, ce qui laisse intact le JSON que vous redirigez vers un fichier.
 
-## Socle commun / adaptateur
+`audit` et `score` cherchent `.green-vibe/decisions.md` et `.green-vibe/ignore` dans le répertoire de travail, sauf si vous indiquez un autre chemin avec `--decisions` et `--ignore` ou les variables `GREEN_VIBE_DECISIONS` et `GREEN_VIBE_IGNORE`. Si le registre a masqué des constats, le JSON contient `hidden_by_decisions` et `decisions_file`.
 
-La séparation demandée pour la mutualisation future est explicite :
+`report` part de ce JSON et n'accorde `verified` qu'aux règles passées avec `--verified RULE=preuve`. `GREEN_VIBE_LEAN=report` réduit son bilan à une ligne.
 
-- **Socle commun NR** : `rules/` + `references/`. Zéro dépendance envers Vibe,
-  zéro référence à l'agent dans les fiches (sauf `rules/usage.json` et `rules/tokens.json`, propre à
-  chaque assistant). Ce répertoire est extractible tel quel vers un
-  référentiel NR commun à plusieurs agents de code.
-- **Adaptateur Vibe** : `skills/`, `ai.mistral.vibe/`, `validators/`. Il encode
-  le pipeline, les hooks et le bilan propre à Vibe.
+Le hook réutilise le même moteur, mais sur le seul contenu que l'écriture vient d'ajouter. `GREEN_VIBE_LEAN=audit` (ou `all`/`1`) le rend silencieux.
 
 ## Choix de conception
 
-Chaque choix répond à une contrainte explicite.
-
 | Choix | Raison |
 |---|---|
-| Plugins Agent Plugins 1.0 | Format natif Vibe (skills + hooks + knowledge) ; aligne la proposition INR |
-| Index JSON + sélection déterministe | Pas de RAG : la sélection doit être rapide, explicable, reproductible |
-| Python stdlib pour les validateurs | Aucune dépendance, exécutable partout, testable |
-| 5 statuts avec `verified` réservé | Anti « déclaration = conformité » : la preuve est le contrôle exécuté |
-| Registre de décisions + liste d'exclusion dans le CLI | Un constat écarté ne doit pas revenir à chaque exécution ; l'audit indique combien il en a masqués |
-| Commande score pondérée | Densité pour 1000 lignes, historisable ; compte des motifs, pas des joules |
-| Mode économe (`GREEN_VIBE_LEAN`) | La sortie verbeuse coûte des tokens : couper `report`/`audit`/`all` une fois les règles connues |
-| Hook post_tool fail-open | Garantie d'audit sans jamais bloquer le travail |
-| Bilan dans le SKILL + rendu par `report` | La pédagogie est obligatoire mais fondée sur les résultats réels |
-| Masquage chaînes/commentaires avant détection | Faux positifs : le code mort dans un littéral n'est pas du code |
+| Plugin au format Agent Plugins 1.0 | C'est le format natif de Vibe (skills, hooks, knowledge), en accord avec la proposition de l'INR |
+| Index JSON et sélection déterministe | La sélection doit être rapide, explicable et reproductible, ce qu'un RAG ne garantit pas |
+| Validateurs en Python, bibliothèque standard | Aucune dépendance, une exécution possible partout et des tests simples |
+| Cinq statuts, dont `verified` réservé | Déclarer n'est pas vérifier : la preuve est le contrôle exécuté |
+| Registre de décisions et liste d'exclusion dans la CLI | Un constat écarté ne doit pas revenir à chaque exécution ; l'audit indique combien il en a masqués |
+| Score pondéré | Une densité pour 1000 lignes se suit dans le temps ; elle compte des motifs, pas des joules |
+| Mode économe (`GREEN_VIBE_LEAN`) | Une sortie verbeuse coûte des tokens, autant la couper une fois les règles connues |
+| Hook `post_tool` fail-open | L'audit a lieu à chaque écriture sans jamais bloquer le travail |
+| Bilan décrit dans SKILL.md et rendu par `report` | L'explication est obligatoire, mais elle s'appuie sur des résultats réels |
+| Masquage des chaînes et des commentaires | Moins de faux positifs : du code cité dans un littéral ne s'exécute pas |
 
 ## Capacités Vibe utilisées
 
-Le plugin n'utilise que des capacités natives de Vibe.
+Le plugin s'appuie seulement sur ce que Vibe propose nativement.
 
 | Capacité | Classe | Usage |
 |---|---|---|
@@ -114,22 +96,10 @@ Le plugin n'utilise que des capacités natives de Vibe.
 
 ## Intégration produit (pour les équipes Mistral)
 
-L'objectif de cette architecture est de rendre l'adoption native triviale :
+Cette section s'adresse à l'équipe produit de Vibe et sert de dossier d'intégration pour un éventuel travail commun. L'architecture a été pensée pour qu'une adoption native demande le moins d'effort possible.
 
-1. **Compatibilité zéro-code** : le plugin fonctionne sans aucun changement de
-   Vibe ; l'installation est une copie de répertoire.
-2. **Contenu extractible** : `rules/` + `references/` forment un socle NR
-   autonome (JSON documenté), réutilisable pour une intégration native
-   (skill proposé à l'onboarding, base d'un mode audit produit) ou pour un
-   référentiel commun multi-assistants.
-3. **Droits clairs** : Apache-2.0 (code) + CC BY 4.0 (contenu), paternité INR.
-4. **Aucun service externe** : pas de télémétrie, aucune dépendance pip/npm ; l'audit
-   ne fait aucun appel réseau. Le hook de mise à jour lance `git fetch` sur le
-   dépôt source au plus une fois par jour. Les deux hooks ont un timeout et un
-   fail-open explicites.
-5. **Canaux proposés** (cf. proposition INR niveau 1->3) : page de doc Vibe
-   référençant le plugin ; registre de plugins ; à terme skill NR proposé par
-   défaut et pratiques d'usage de l'agent co-écrites.
-
-Ce dossier tient lieu de dossier d'intégration pour un éventuel travail
-conjoint avec l'équipe produit Vibe.
+1. **Aucun code à changer.** Le plugin fonctionne avec Vibe tel qu'il est ; l'installer revient à copier un répertoire.
+2. **Un contenu extractible.** `rules/` et `references/` forment un socle autonome, en JSON documenté. Il peut servir à une intégration native (skill proposé à l'onboarding, base d'un mode audit) ou à un référentiel partagé entre assistants.
+3. **Des droits clairs.** Le code est sous Apache-2.0, le contenu sous CC BY 4.0, et l'INR en est l'auteur.
+4. **Aucun service externe.** Il n'y a ni télémétrie ni dépendance pip ou npm, et l'audit ne fait aucun appel réseau. Le hook de mise à jour lance `git fetch` sur le dépôt source au plus une fois par jour. Les deux hooks ont un délai maximal explicite et sont fail-open.
+5. **Des canaux possibles** (voir la proposition de l'INR, niveaux 1 à 3) : une page de la documentation de Vibe qui référence le plugin, le registre de plugins, puis à terme un skill de Numérique Responsable proposé par défaut, avec des pratiques d'usage écrites ensemble.

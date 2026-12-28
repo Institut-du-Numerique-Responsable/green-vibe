@@ -1,8 +1,8 @@
-# Lire un audit
+# Lire un audit d'écoconception Green Vibe
 
 [English](../read-an-audit.md) · **Français**
 
-Cette page explique un constat, puis le bilan que l'agent en tire.
+Un audit Green Vibe affiche une ligne par constat : un statut `FAIL` ou `REVIEW`, une règle, un fichier et une ligne. Cette page aide à trier ces constats, puis à lire le bilan de l'agent.
 
 ## Un constat
 

@@ -1,8 +1,8 @@
-# Architecture
+# Architecture de Green Vibe
 
 [English](../architecture.md) · **Français**
 
-Cette page décrit l'organisation du dépôt et les choix qui la justifient.
+Green Vibe sépare un socle de règles, sans dépendance à Vibe, de l'adaptateur qui le relie à Mistral Vibe. Cette page décrit les dossiers, le flux de données et les choix qui les justifient.
 
 ## Vue d'ensemble
 

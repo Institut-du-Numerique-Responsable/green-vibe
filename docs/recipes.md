@@ -1,4 +1,4 @@
-# Recipes
+# Green Vibe audit commands to copy
 
 **English** · [Français](fr/recettes.md)
 

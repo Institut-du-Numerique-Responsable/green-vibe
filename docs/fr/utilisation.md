@@ -1,4 +1,4 @@
-# Utilisation : le pipeline
+# Utiliser Green Vibe : de la demande au bilan
 
 [English](../usage.md) · **Français**
 

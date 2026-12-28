@@ -1,4 +1,4 @@
-# Token sobriety
+# Reduce the tokens Mistral Vibe uses
 
 **English** · [Français](fr/sobriete-des-tokens.md)
 

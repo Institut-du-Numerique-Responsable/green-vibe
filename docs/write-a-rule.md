@@ -1,4 +1,4 @@
-# Write a rule
+# Write an eco-design rule for Green Vibe
 
 **English** · [Français](fr/ecrire-une-regle.md)
 

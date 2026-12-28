@@ -1,8 +1,8 @@
-# Read an audit
+# Read a Green Vibe eco-design audit
 
 **English** · [Français](fr/lire-un-audit.md)
 
-This page explains a finding, then the report the agent draws from it.
+A Green Vibe audit prints one line per finding: a `FAIL` or `REVIEW` status, a rule, a file and a line. This page explains how to sort these findings, then how to read the agent's report.
 
 ## A finding
 

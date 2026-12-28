@@ -1,8 +1,8 @@
-# The validators
+# The Green Vibe validators: CLI, audit engine and hook
 
 **English** · [Français](fr/validateurs.md)
 
-This page describes the CLI, the audit engine, the statuses, and the hook.
+The Green Vibe validators are a Python command-line tool with no dependency. It selects rules, audits files and produces the report. This page also describes the statuses and the hook.
 
 ## Overview
 

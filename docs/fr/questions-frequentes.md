@@ -1,26 +1,26 @@
-# Questions fréquentes
+# Questions fréquentes sur Green Vibe
 
 [English](../faq.md) · **Français**
 
 Pour un problème d'installation, voyez d'abord le [dépannage](installation.md#dépannage).
 
-## Vibe n'applique pas les règles
+## Pourquoi Vibe n'applique-t-il pas les règles ?
 
 Le modèle choisit de charger ou non le skill. Tapez `/green-vibe`. Le hook audite aussi chaque écriture de l'agent sans attendre ce choix, si vous avez installé le plugin.
 
-## L'audit ne trouve rien, même sur un mauvais fichier
+## Pourquoi l'audit ne trouve-t-il rien, même sur un mauvais fichier ?
 
 Vérifiez le chemin. L'audit renvoie `"count": 0` pour un fichier absent, sans message d'erreur. Il ignore aussi les types de fichiers hors catalogue.
 
-## L'audit signale du code correct
+## Que faire si l'audit signale du code correct ?
 
 Un `REVIEW` est un candidat, pas un verdict. [Notez votre décision](recettes.md#noter-une-décision) pour que l'agent ne vous le relaie plus, puis [ouvrez une issue](https://github.com/Institut-du-Numerique-Responsable/green-vibe/issues) avec un exemple minimal.
 
-## J'ai supprimé `hooks.toml` et le hook est revenu
+## Pourquoi le hook revient-il après la suppression de `hooks.toml` ?
 
 Une mise à jour resynchronise la copie installée et restaure ce fichier. Il déclare aussi le hook de mise à jour automatique : le supprimer coupe les deux. Supprimez-le de nouveau après chaque `install.sh update`.
 
-## Mes changements dans la copie installée ont disparu
+## Pourquoi mes changements dans la copie installée ont-ils disparu ?
 
 L'installeur aligne `~/.vibe/plugins/green-vibe` sur le dépôt source et retire le reste. Faites vos changements dans le dépôt source.
 

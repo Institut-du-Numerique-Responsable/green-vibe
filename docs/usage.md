@@ -1,4 +1,4 @@
-# Usage: the pipeline
+# Use Green Vibe: from the request to the report
 
 **English** · [Français](fr/utilisation.md)
 

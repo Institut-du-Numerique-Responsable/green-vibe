@@ -1,4 +1,4 @@
-# Sobriété des tokens
+# Réduire les tokens consommés par Mistral Vibe
 
 [English](../token-sobriety.md) · **Français**
 

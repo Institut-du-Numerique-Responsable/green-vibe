@@ -1,8 +1,8 @@
-# Architecture
+# Green Vibe architecture
 
 **English** · [Français](fr/architecture.md)
 
-This page describes how the repository is organised and the choices behind it.
+Green Vibe separates a rule core, which knows nothing about Vibe, from the adapter that connects it to Mistral Vibe. This page describes the folders, the data flow and the choices behind them.
 
 ## Overview
 

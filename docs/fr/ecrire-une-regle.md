@@ -1,4 +1,4 @@
-# Écrire une règle
+# Écrire une règle d'écoconception pour Green Vibe
 
 [English](../write-a-rule.md) · **Français**
 

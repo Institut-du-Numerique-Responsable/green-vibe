@@ -1,8 +1,8 @@
-# Maintenance and contribution
+# Contribute to Green Vibe
 
 **English** · [Français](fr/maintenance.md)
 
-This page describes how to test, evolve, and contribute to the catalog.
+You can contribute to Green Vibe by fixing the engine, a rule or the documentation. This page describes the tests, the release cycle and the way to change the catalog.
 
 ## Tests
 

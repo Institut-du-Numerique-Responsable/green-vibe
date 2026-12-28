@@ -1,8 +1,8 @@
-# Installation et configuration
+# Installer et configurer Green Vibe dans Mistral Vibe
 
 [English](../installation.md) · **Français**
 
-Cette page explique comment installer, configurer, mettre à jour et retirer Green Vibe.
+Green Vibe s'installe comme plugin de Mistral Vibe avec `./scripts/install.sh`, pour votre compte ou pour un seul projet. Cette page couvre aussi la configuration, la mise à jour et le retrait.
 
 ## Prérequis
 

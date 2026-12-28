@@ -1,4 +1,4 @@
-# Référentiels
+# RGESN, GR491, RGAA : les référentiels de Green Vibe
 
 [English](../frameworks.md) · **Français**
 

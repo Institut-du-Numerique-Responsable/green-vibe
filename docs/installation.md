@@ -2,28 +2,19 @@
 
 **English** · [Français](fr/installation.md)
 
-Green Vibe installs as a Mistral Vibe plugin with `./scripts/install.sh`, for your account or for one project. This page also covers configuration, updates and removal.
+Green Vibe installs as a Mistral Vibe plugin: clone the repository and run `./scripts/install.sh`, either for all your projects or for a single one. It then works without any configuration. This page also explains how to adjust it, keep it up to date and remove it.
 
 ## Prerequisites
 
-To install Green Vibe, you need:
+You need Mistral Vibe, `python3 >= 3.10` and `rsync`. The plugin uses the Agent Plugins 1.0 format, which Vibe loads as is. Its Python code relies only on the standard library, so there are no dependencies to install. `rsync` keeps the installed copy in sync and removes stale files.
 
-- Mistral Vibe (the plugin uses the Agent Plugins 1.0 format, which Vibe loads as is)
-- `python3 >= 3.10` (standard library only, nothing to install); the
-  installer checks the version
-- `rsync` (the installer syncs the plugin copy and prunes stale files); the
-  installer checks it is available
-
-The installer copies only what the plugin needs: development artifacts
-(`.git`, `tests/`, `evals/`, caches) are excluded from the installed copy.
+The installer checks the Python version and looks for `rsync` before it starts. It copies only what the plugin needs and leaves out development files (`.git`, `tests/`, `evals/`, caches).
 
 ## Installation
 
-Two installation scopes are available.
-
 ### User scope (recommended)
 
-Run the installer with no argument:
+With no argument, the installer puts the plugin in your home folder. It is then available in all your projects and updates itself.
 
 ```bash
 ./scripts/install.sh            # copies to ~/.vibe/plugins/green-vibe
@@ -31,64 +22,56 @@ Run the installer with no argument:
 
 ### Project scope (trusted folder required)
 
-Pass `project` to the installer:
+This option limits the plugin to one project. Vibe will only load it if you have marked the folder as trusted.
 
 ```bash
 ./scripts/install.sh project    # copies to ./.vibe/plugins/green-vibe
 ```
 
-Then, in Vibe, run `/reload-plugins` (or restart), and `/plugins` to check
-that `green-vibe` appears with its components (skill, hooks, and knowledge).
+### Check in Vibe
 
-You can then use the skill in two ways:
+Type `/reload-plugins` or restart Vibe, then type `/plugins`: `green-vibe` should appear with its components (skill, hooks and knowledge).
 
-- type `/green-vibe` (user-invocable)
-- let the model load it when a task involves eco-design, accessibility,
-  sobriety, or code review (see the `description` in SKILL.md)
+From there you can call the skill yourself with `/green-vibe`, or let the model load it when a task involves eco-design, accessibility, sobriety or code review. The `description` in SKILL.md spells out the cases it covers.
 
 ### Skill-only installation (no plugin)
 
-Copy `skills/green-vibe/` to `~/.vibe/skills/` or `.vibe/skills/`, and the
-rest of the repository (`rules/`, `references/`, `validators/`) next to it.
-SKILL.md calls the validators through the `GV` variable, which points to the
-Green Vibe root. Set it in the session:
+You can use the skill without the plugin, but you lose the hooks and the knowledge, which only the plugin brings. That is why the plugin remains the recommended route.
+
+Copy `skills/green-vibe/` to `~/.vibe/skills/` or `.vibe/skills/`, and the rest of the repository (`rules/`, `references/`, `validators/`) next to it. SKILL.md finds the validators through the `GV` variable, which points to the Green Vibe root and which you need to set in the session:
 
 ```bash
 export GV="$HOME/.vibe/skills/green-vibe-root"   # example: wherever you copied the repository
 python3 "$GV/validators/green-vibe" stats
 ```
 
-The plugin stays the canonical route: only the plugin brings hooks and
-knowledge.
-
 ## Configuration
 
-The plugin works without configuration. The following options are available.
+None of this is required. These options are there to cut noise or change the default behaviour.
 
 | Option | Effect |
 |---|---|
-| Turn off the audit hook | Remove `ai.mistral.vibe/hooks.toml` from the installed copy (the hook is fail-open and never blocks). This also turns off automatic updates, and `install.sh update` restores the file |
-| Reduce noise | Add a `.green-vibe/decisions.md` at the root of the audited project (`NR-XXX  file  ACCEPTED/TODO  reason`). ACCEPTED silences the rule for that file in both the model's reading and the CLI audit (which reports how many findings it hid); TODO stays visible. `.green-vibe/ignore` lists path patterns excluded from the scan entirely |
-| Force families | `select --family ai --family infra` for a task the context detection doesn't cover |
-| Pause auto-update | `touch ~/.vibe/.green-vibe/no-autoupdate` (the check hook exits immediately; the audit hook is unaffected) |
-| Lean mode | Set `GREEN_VIBE_LEAN=report,audit` (or `all`) to cut verbose output: `report` for a one-line bilan, `audit` to silence the hook. Detection stays active |
+| Turn off the audit hook | Remove `ai.mistral.vibe/hooks.toml` from the installed copy. This also turns off automatic updates, and `install.sh update` restores the file. The hook is fail-open: even when active, it never blocks |
+| Accept a finding | Add `.green-vibe/decisions.md` at the root of the audited project (`NR-XXX  file  ACCEPTED/TODO  reason`). `ACCEPTED` hides the finding for that rule and file, both in the model's replies and in the command-line audit, which reports how many findings it hid. `TODO` keeps it visible |
+| Exclude paths | List the path patterns to skip in `.green-vibe/ignore` |
+| Force rule families | `select --family ai --family infra`, for a task that context detection cannot guess |
+| Pause automatic updates | `touch ~/.vibe/.green-vibe/no-autoupdate`. The update hook exits at once, the audit hook keeps running |
+| Lean mode | Set `GREEN_VIBE_LEAN=report,audit` (or `all`): `report` cuts the report to one line, `audit` silences the hook. Detection stays active |
 
 ## Check the installation
 
-Run the `stats` command from the installed copy:
+To confirm that the files are in place, run `stats` from the installed copy:
 
 ```bash
 python3 ~/.vibe/plugins/green-vibe/validators/green-vibe stats
 # should print 312 rules and the families
 ```
 
-In Vibe, `/plugins` should list `green-vibe`, and `/green-vibe` should load
-the skill.
+In Vibe, `/plugins` should list `green-vibe` and `/green-vibe` should load the skill.
 
 ## Update
 
-Run the installer's `update` mode: it pulls the source repository
-(fast-forward only) and syncs the installed copy:
+The `update` mode pulls the source repository, fast-forward only, then syncs the installed copy:
 
 ```bash
 git -C <green-vibe repository> pull   # optional: update mode pulls by itself
@@ -96,23 +79,15 @@ git -C <green-vibe repository> pull   # optional: update mode pulls by itself
 # then, in Vibe: /reload-plugins
 ```
 
-`update` refuses nothing silently: it reports the version change
-(`0.2.2 -> 0.2.3`) or syncs uncommitted local changes as-is, with a warning.
+It always tells you what it did. It prints the version change (`0.2.2 -> 0.2.3`) or, if your source repository has uncommitted changes, syncs them as they are with a warning.
 
-Running sessions keep the plugin snapshot from when they started:
-`/reload-plugins` syncs them.
+A session that is already open keeps the version of the plugin it started with. Type `/reload-plugins` to switch to the new one.
 
 ## Automatic updates
 
-A user-scope install updates itself, no action needed:
+In user scope, the plugin updates itself. The installer records where the source repository lives in `~/.vibe/.green-vibe/`, and a hook checks it for changes at the end of a turn, at most once a day. A stamp file keeps track of the last check, so every other turn costs a single `stat`.
 
-- The installer records the source path in `~/.vibe/.green-vibe/`.
-- After each turn, a fail-open hook checks the source repository at most
-  once a day (a stamp file throttles it; every other turn costs one `stat`).
-- When the upstream moved, the hook pulls (fast-forward only, only when the
-  source tree is clean: it never touches uncommitted work) and re-syncs the
-  installed copy, then asks for `/reload-plugins` in the session.
-- Sessions in progress keep their pinned snapshot until `/reload-plugins`.
+If there is something new, the hook pulls it, syncs the installed copy and asks you to type `/reload-plugins`. Until you do, the session keeps its version. The hook only fast-forwards, and only when the source repository is clean, so it never touches uncommitted work. If anything goes wrong, it stops without blocking you.
 
 | Control | Command |
 |---|---|
@@ -120,24 +95,19 @@ A user-scope install updates itself, no action needed:
 | Resume | `rm ~/.vibe/.green-vibe/no-autoupdate` |
 | Update now | `./scripts/install.sh update` |
 
-Auto-update is a user-scope feature. Project-scope copies belong to a
-project's workflow and never pull on their own.
+A project-scope copy never updates on its own: the project decides when it changes.
 
 ## Troubleshooting
 
-The following table lists common symptoms and how to fix them.
-
-| Symptom | Likely cause | Action |
+| Symptom | Likely cause | Fix |
 |---|---|---|
-| `install.sh` refuses to continue | `python3` missing or older than 3.10, or `rsync` not in PATH | Install Python 3.10+ and rsync, check `python3 --version` and `rsync --version` |
-| `green-vibe` missing from `/plugins` | Session started before the installation | Run `/reload-plugins` or restart Vibe |
-| Project scope ignored | Folder not trusted in Vibe | Trust the folder, then run `/reload-plugins` |
-| No hook output after a write | Normal when there's nothing to report; otherwise a swallowed error (fail-open) | Run the audit on the file by hand: `python3 <root>/validators/green-vibe audit <file>` |
-| `select` keeps no rule | No known language in the given paths | Force a family: `select <paths> --family <family>` |
+| `install.sh` refuses to continue | `python3` is missing or older than 3.10, or `rsync` is not in your PATH | Install Python 3.10+ and rsync, then check `python3 --version` and `rsync --version` |
+| `green-vibe` is missing from `/plugins` | The session was open before the installation | Type `/reload-plugins` or restart Vibe |
+| The project-scope installation is ignored | Vibe does not consider the folder trusted | Trust the folder, then type `/reload-plugins` |
+| The hook says nothing after a write | That is normal when there is nothing to report. Otherwise it hit an error and swallowed it (fail-open) | Run the audit by hand: `python3 <root>/validators/green-vibe audit <file>` |
+| `select` keeps no rule | No language is recognised in the given paths | Force a family: `select <paths> --family <family>` |
 
 ## Uninstall
-
-Use the installer's `uninstall` mode, then reload plugins:
 
 ```bash
 ./scripts/install.sh uninstall             # user scope

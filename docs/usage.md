@@ -2,31 +2,29 @@
 
 **English** · [Français](fr/utilisation.md)
 
-Green Vibe follows the same pipeline for every change.
+For each change, Green Vibe looks at the files involved and picks the relevant rules, and Mistral Vibe applies them as it writes the code. An audit then checks the result, and a report tells you what was done, verified or left open. The agent runs all of this for you.
 
 ```text
 Request -> Context analysis -> Rule selection -> Application
         -> Verification -> Normalised results -> Teaching report
 ```
 
+The commands below are the ones the agent uses. They are worth knowing if you want to check its work or run them yourself.
+
 ## 1. Select the rules
 
-Run the selection on the files the task touches:
+Loading 312 rules to change one SQL query would make no sense. So `select` looks at the files in the task and keeps only what applies to them:
 
 ```bash
 GV="$HOME/.vibe/plugins/green-vibe"
 python3 "$GV/validators/green-vibe" select src/ --family ai
 ```
 
-The JSON output lists the detected scopes (languages), project markers,
-selected families, and rule IDs. The always-on families (strategy, service,
-architecture, measure, and algorithms) join every selection. The frontend,
-backend, data, api, and infra families turn on only when the context calls
-for them. The 25 `NR-USAGE-*` rules (use of Vibe itself) and the 30
-`NR-TOK-*` token sobriety rules are never selected automatically: they
-concern the conversation, not the files.
+It returns JSON: the languages detected, the project markers, the families kept and the rule IDs.
 
-Show a compact view of a rule or a family:
+Some families join every selection because they hold for any code: strategy, service, architecture, measure and algorithms. The frontend, backend, data, api and infra families are added only when the context calls for them. The 25 `NR-USAGE-*` rules, on using Vibe, and the 30 `NR-TOK-*` rules, on token sobriety, are never selected automatically, since they are about the conversation and not the files.
+
+To read one rule or a whole family:
 
 ```bash
 python3 "$GV/validators/green-vibe" rules NR-DATA-004
@@ -34,80 +32,62 @@ python3 "$GV/validators/green-vibe" rules usage
 python3 "$GV/validators/green-vibe" rules tokens
 ```
 
-Each sheet carries `what` (the rule), `why` (the teaching rationale), `how`
-(how to apply it), `verify` (how to check it), `limits`, `priority`,
-`applies`, `origin` (provenance: INR and referentials), and `rgesn` (the
-related criterion, when one applies).
+Each sheet states the rule (`what`), the reason for it (`why`), how to apply it (`how`) and how to check it (`verify`). It also gives its limits (`limits`), its priority (`priority`), its scope (`applies`), its provenance (`origin`, INR and the frameworks) and, where there is one, the related RGESN criterion (`rgesn`).
 
 ## 2. Apply
 
-The model applies the selected rules while it writes the code. Three
-principles guide it:
+The model applies the selected rules as it writes, within three safeguards:
 
-- a Sustainable IT rule never trades away security, correctness, resilience,
-  or accessibility
-- no optimisation without profiling (NR-ALGO-001)
-- when a rule conflicts with an explicit user decision, the model states the
-  trade-off in one sentence, then delivers what the user decided
+- a rule never comes before security, correctness, resilience or accessibility;
+- it does not optimise without profiling (NR-ALGO-001);
+- if a rule conflicts with a decision you have made, it states the trade-off in one sentence, then delivers what you decided.
 
 ## 3. Verify
 
-Run the audit on the changed files:
+The audit runs on the changed files:
 
 ```bash
 python3 "$GV/validators/green-vibe" audit src/ > /tmp/gv-audit.json
 ```
 
-Each finding carries the rule, `FAIL` (deterministic detector, high
-confidence) or `REVIEW` (a candidate the context must settle), file:line, a
-note (the detector's limits), and `how` (how to fix it).
+Each finding gives the rule, the file and line, a note on the limits of the detector and how to fix the problem (`how`). It also has a status: `FAIL` when a deterministic detector recognised the defect with high confidence, `REVIEW` when someone has to read the context to decide.
 
-Rules with `automation: none` (process rules) are checked by the test,
-measurement, or review named in their `verify` field. Until that check runs,
-the status stays `not_tested`; `verified` requires an execution.
+Not every rule can be checked this way. Rules about a way of working (`automation: none`) need a test, a measurement or a review, which their `verify` field names. Until that check has been run, their status stays `not_tested`. Only an actual run can make it `verified`.
 
 ### Decision register and ignore list
 
-The audit reads two files from the project root by default:
+A project may have good reasons to depart from a rule. So that the same finding does not come back with every audit, Green Vibe reads two files from the project root by default.
 
-- `.green-vibe/decisions.md`: settled trade-offs, one per line:
-  `NR-XXX  path/to/file  ACCEPTED|TODO  reason`. `ACCEPTED` silences the rule
-  for that file only; the audit JSON reports `hidden_by_decisions`. `TODO`
-  stays visible: a debt taken on deliberately is not an exemption.
-- `.green-vibe/ignore`: grep -E path patterns excluded from the scan
-  (test suites, rule catalogs). Matching is applied after directory expansion.
+`.green-vibe/decisions.md` holds your trade-offs, one per line, in the form `NR-XXX  path/to/file  ACCEPTED|TODO  reason`. `ACCEPTED` hides the rule for that file only, and the audit JSON counts these findings in `hidden_by_decisions`. `TODO` leaves them visible, because a debt you accept is still a debt.
 
-Override with `--decisions <path>` / `--ignore <path>` or the
-`GREEN_VIBE_DECISIONS` / `GREEN_VIBE_IGNORE` environment variables.
+`.green-vibe/ignore` holds `grep -E` patterns for paths to skip, such as test suites or rule catalogs. The filter applies after directories are expanded.
+
+To use other locations, pass `--decisions <path>` and `--ignore <path>`, or set the `GREEN_VIBE_DECISIONS` and `GREEN_VIBE_IGNORE` variables.
 
 ### Score
 
-For a weighted density over a whole tree:
+The score gives the density of findings for a whole folder:
 
 ```bash
 python3 "$GV/validators/green-vibe" score src/              # human-readable
 python3 "$GV/validators/green-vibe" score src/ --json       # historisable
 ```
 
-Findings are weighted by rule priority (high=3, medium=2, low=1) and
-reported as a density per 1000 lines of code scanned. A score counts known
-patterns, not joules: compare runs over time, never to zero.
+Each finding is weighted by its priority (high=3, medium=2, low=1), and the total is divided by 1000 lines of code scanned. The figure counts known patterns, not joules. Use it to compare a project with itself over time; aiming for zero would be meaningless.
 
 ### Lean mode
 
-`GREEN_VIBE_LEAN` cuts verbose output (comma-separated, case-insensitive):
+Once you know the rules, you can trim the output with `GREEN_VIBE_LEAN`. Values are comma-separated and case-insensitive. Detection stays active in every case.
 
 | Value | Effect |
 |---|---|
-| `report` | the bilan prints a one-line summary instead of the full report |
-| `audit` | the post-edit hook sends nothing |
-| `all` or `1` | both of the above |
-
-Detection and findings stay active in every mode.
+| `report` | The report fits on one line |
+| `audit` | The hook that follows each write prints nothing |
+| `all` or `1` | Both |
 
 ## 4. Write the teaching report
 
-Build the normalised results and the report:
+The report brings together the audit results, the selected rules and the checks that were really run:
 
 ```bash
 python3 "$GV/validators/green-vibe" report \
@@ -118,38 +98,28 @@ python3 "$GV/validators/green-vibe" report \
   --mode pedagogique
 ```
 
-The report uses these normalised statuses:
+Each rule gets one of these statuses:
 
 | Status | Meaning |
 |---|---|
-| `verified` | the rule's own check ran and passed |
-| `failed` | confirmed violation |
-| `manual_review_required` | candidate the context must settle |
-| `not_tested` | applied, but no check ran |
-| `not_applicable` | out of scope, with a reason |
+| `verified` | The rule's own check ran and passed |
+| `failed` | The violation is confirmed |
+| `manual_review_required` | A candidate still has to be settled in context |
+| `not_tested` | The rule was applied, but no check was run |
+| `not_applicable` | The rule is out of scope, and the report says why |
+
+It only cites rules that were selected, applied or verified during the change, and it reports an environmental gain only alongside its measurement.
 
 ### The three modes
 
-The mode sets the report's level of detail.
-
-- **discret**: rules, statuses, and one takeaway (small changes)
-- **pedagogique** (default): rules, actions, rationale, checks, and lessons
-- **audit**: every evaluated rule, provenance, RGESN references, evidence,
-  limits, and trade-offs
-
-The report cites the rules selected, applied, and verified during the change.
-It reports an environmental gain only with its measurement.
+The mode sets the level of detail. **Discret** suits small changes: the rules, their status and one takeaway. **Pedagogique**, the default, adds the actions, the reasons behind them, the checks and the lessons. **Audit** shows everything: each rule evaluated, its provenance, the RGESN references, the evidence, the limits and the trade-offs.
 
 ### Token sobriety block
 
-After any task that ran tools or changed files, the agent adds a
-"Sobriété des tokens" block to the report (NR-TOK-030): the NR-TOK rules
-applied, the optimizations, the measures Vibe reported (input, output and
-cache tokens, calls) or "non disponible", the tests run, and the limits. It
-never invents a metric and gives a saving percentage only against a
-comparable baseline. A plain question gets no block.
+When a task has run tools or changed files, the agent ends the report with a "Sobriété des tokens" block (NR-TOK-030). It lists the NR-TOK rules applied, the optimisations, the tests run, the limits and the figures Vibe provides: input, output and cache tokens, and number of calls.
+
+If a figure is missing, the agent writes "non disponible" (unavailable) and does not make one up. It gives a percentage saving only against a comparable baseline. A plain question gets no block.
 
 ## Full example
 
-See [evals/README.md](../evals/README.md) for the end-to-end demo scenario
-(selection, audit, report) you can replay on `tests/fixtures/`.
+The scenario in [evals/README.md](../evals/README.md) runs selection, audit and report on the files in `tests/fixtures/`. You can replay it on your machine.

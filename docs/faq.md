@@ -2,39 +2,39 @@
 
 **English** · [Français](fr/questions-frequentes.md)
 
-For an installation problem, see [troubleshooting](installation.md#troubleshooting) first.
+Answers to the questions people ask most about Green Vibe: rules that seem to be ignored, audits that find nothing or too much, the privacy of your code, RGESN compliance and commercial use. For a problem installing it in Mistral Vibe, see [troubleshooting](installation.md#troubleshooting) instead.
 
 ## Why does Vibe not apply the rules?
 
-The model chooses whether to load the skill. Type `/green-vibe`. If you installed the plugin, the hook also audits each write the agent makes, without waiting for that choice.
+The model decides whether to load the skill, and it can miss the cue. Type `/green-vibe` to ask for it explicitly. If you installed the plugin, the hook audits what the agent writes in any case, whatever the model decided.
 
 ## Why does the audit find nothing, even on a bad file?
 
-Check the path. The audit returns `"count": 0` for a missing file, with no error message. It also ignores file types outside the catalog.
+Most often the path is wrong: for a missing file, the audit returns `"count": 0` with no error message. It also skips file types that the catalog does not cover. And since it only looks for known patterns, a defect can slip past it.
 
 ## What if the audit reports correct code?
 
-A `REVIEW` is a candidate, not a verdict. [Record your decision](recipes.md#record-a-decision) so that the agent and the audit stop showing it, then [open an issue](https://github.com/Institut-du-Numerique-Responsable/green-vibe/issues) with a minimal example.
+[Record your decision](recipes.md#record-a-decision) and the finding will disappear from both the agent's replies and the audit. This is expected: a `REVIEW` asks for your opinion, it does not condemn the code. If the rule really is wrong, [open an issue](https://github.com/Institut-du-Numerique-Responsable/green-vibe/issues) with a minimal example so that we can fix it.
 
 ## Why does the hook come back after I delete `hooks.toml`?
 
-An update syncs the installed copy again and restores this file. The file also declares the automatic update hook: deleting it turns off both. Delete it again after each `install.sh update`.
+Because an update syncs the installed copy and restores that file. You need to delete it again after each `install.sh update`. Bear in mind that `hooks.toml` also declares the automatic update, so deleting it turns off both.
 
 ## Why did my changes in the installed copy disappear?
 
-The installer aligns `~/.vibe/plugins/green-vibe` with the source repository and removes the rest. Make your changes in the source repository.
+The installer aligns `~/.vibe/plugins/green-vibe` with the source repository and removes anything that doesn't come from it. Make your changes in the source repository and they will be copied at the next sync.
 
 ## Does Green Vibe send my code anywhere?
 
-No. The audit runs on your machine, with the Python standard library. The update hook contacts the source Git repository at most once a day, without sending your code. Vibe sends your exchanges to the model, as in any session.
+No, the audit runs entirely on your machine, with the Python standard library. The update hook does contact the source Git repository, at most once a day, but it does not send your code there. Vibe itself sends your exchanges to the model, as in any session.
 
 ## Is my project RGESN compliant if the audit finds nothing?
 
-You cannot conclude that. The audit searches for patterns in code, and many criteria cover organisation, hosting or design.
+The audit can't tell you that. It looks for patterns in code, while many criteria are about how the service is organised, hosted or designed.
 
 ## Can I use Green Vibe for clients?
 
-Yes. The Apache-2.0 (code) and CC BY 4.0 (rules and documentation) licences allow commercial use. If you redistribute the project, keep the notices and the attribution. See the [licence](../LICENSE).
+Yes, commercial use is allowed. The code is under the Apache-2.0 licence, the rules and documentation under CC BY 4.0. If you redistribute the project, keep the notices and the attribution. The [licence](../LICENSE) has the details.
 
 ## Is there a version for other agents?
 

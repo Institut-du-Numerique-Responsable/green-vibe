@@ -77,7 +77,25 @@ NR-LANG-SQL-001  scripts/export.sql  ACCEPTED  full export on purpose
 NR-BACK-001      src/client.py       TODO      add a timeout
 ```
 
-The agent reads this file before it relays a finding to you. The `audit` command does not read it and still prints the finding.
+`ACCEPTED` hides the finding for that rule and that file, in the agent's replies and in the `audit` command, which prints how many findings it hid. `TODO` keeps it visible. Write the path as the audit prints it, and run the audit from the root of your project.
+
+To exclude whole paths, such as test fixtures, write one regular expression per line in `.green-vibe/ignore`.
+
+## Track a project over time
+
+```bash
+python3 "$GV/validators/green-vibe" score src/
+```
+
+The score weighs each finding by priority and divides the total by 1,000 lines of code. Compare it with last month's score on the same folder. A lower score means fewer known patterns: measure requests, bytes and CPU time to prove a gain.
+
+## Shorten the output
+
+```bash
+export GREEN_VIBE_LEAN=report,audit
+```
+
+`report` cuts the report to one line and `audit` silences the hook. The detection does not change. `all` turns on both.
 
 ## Pause automatic updates
 

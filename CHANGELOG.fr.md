@@ -5,7 +5,7 @@
 Ce fichier consigne les évolutions de chaque version (SemVer). Traduction
 française de [CHANGELOG.md](CHANGELOG.md).
 
-## Non publié
+## 1.0.0 (2026-12-28)
 
 - Registre de décisions et liste d'exclusion branchés dans le CLI : `audit`
   et `score` lisent `.green-vibe/decisions.md` (ACCEPTED masque un constat
@@ -68,7 +68,7 @@ française de [CHANGELOG.md](CHANGELOG.md).
 - Documentation corrigée : les détecteurs spéciaux rendent `REVIEW`, et la page
   Architecture décrit le hook de mise à jour et son `git fetch`. Supprimer
   `hooks.toml` coupe aussi la mise à jour automatique.
-- 312 règles. Tests : 75.
+- 312 règles. Tests : 89.
 
 ## 0.2.2 (2026-10-17)
 

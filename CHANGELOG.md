@@ -4,7 +4,7 @@
 
 This file records the changes in each version (SemVer).
 
-## Unreleased
+## 1.0.0 (2026-12-28)
 
 - Decision register and ignore list wired into the CLI: `audit` and `score`
   read `.green-vibe/decisions.md` (ACCEPTED hides a finding for that file,
@@ -59,7 +59,7 @@ This file records the changes in each version (SemVer).
 - Docs fixed: special detectors return `REVIEW`, and the architecture page
   covers the update hook and its `git fetch`. Deleting `hooks.toml` also
   stops automatic updates.
-- 312 rules. Tests: 75.
+- 312 rules. Tests: 89.
 
 ## 0.2.2 (2026-10-17)
 

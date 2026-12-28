@@ -14,7 +14,7 @@ Check the path. The audit returns `"count": 0` for a missing file, with no error
 
 ## What if the audit reports correct code?
 
-A `REVIEW` is a candidate, not a verdict. [Record your decision](recipes.md#record-a-decision) so that the agent stops relaying it, then [open an issue](https://github.com/Institut-du-Numerique-Responsable/green-vibe/issues) with a minimal example.
+A `REVIEW` is a candidate, not a verdict. [Record your decision](recipes.md#record-a-decision) so that the agent and the audit stop showing it, then [open an issue](https://github.com/Institut-du-Numerique-Responsable/green-vibe/issues) with a minimal example.
 
 ## Why does the hook come back after I delete `hooks.toml`?
 

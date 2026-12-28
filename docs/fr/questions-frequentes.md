@@ -14,7 +14,7 @@ Vérifiez le chemin. L'audit renvoie `"count": 0` pour un fichier absent, sans m
 
 ## Que faire si l'audit signale du code correct ?
 
-Un `REVIEW` est un candidat, pas un verdict. [Notez votre décision](recettes.md#noter-une-décision) pour que l'agent ne vous le relaie plus, puis [ouvrez une issue](https://github.com/Institut-du-Numerique-Responsable/green-vibe/issues) avec un exemple minimal.
+Un `REVIEW` est un candidat, pas un verdict. [Notez votre décision](recettes.md#noter-une-décision) pour que l'agent et l'audit ne l'affichent plus, puis [ouvrez une issue](https://github.com/Institut-du-Numerique-Responsable/green-vibe/issues) avec un exemple minimal.
 
 ## Pourquoi le hook revient-il après la suppression de `hooks.toml` ?
 

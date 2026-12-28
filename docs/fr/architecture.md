@@ -26,7 +26,7 @@ green-vibe/
 │   ├── hooks.toml                 Hook post_tool (audit de l'écrit, fail-open)
 │   ├── hooks/post_edit.py         Implémentation du hook
 │   └── knowledge/nr-referentiels/ Entrée knowledge (routage référentiels)
-├── scripts/                       install.sh
+├── scripts/                       install.sh, auto_update.sh (hook post_agent), publish-wiki.py
 ├── tests/                         unit + integration + fixtures (fixtures/lang/ par langage)
 ├── evals/                         Scénarios de démonstration
 └── docs/                          Documentation anglaise (français dans docs/fr/)
@@ -87,7 +87,7 @@ Le plugin n'utilise que des capacités natives de Vibe.
 | Hooks `post_tool` (`additional_context`) | native (vérifiée) | audit automatique de l'écrit |
 | Knowledge `KNOWLEDGE.md` | native (présence vérifiée ; sémantique d'injection vérifiée à l'installation) | routage référentiels |
 | Bash + outils fichiers | native | exécution des validateurs |
-| Hook `post_agent` | native (documentée) | non utilisé : forcer une relance coûte un tour complet ; le bilan est porté par le SKILL |
+| Hook `post_agent` | native (documentée) | mise à jour automatique, au plus une vérification par jour ; le bilan reste porté par le SKILL, car forcer une relance coûte un tour complet |
 | Hook `UserPromptSubmit` | indisponible | pas de cache de contexte avant envoi du prompt |
 | RAG vectoriel | indisponible (et non voulu) | sélection déterministe par index |
 
@@ -102,8 +102,10 @@ L'objectif de cette architecture est de rendre l'adoption native triviale :
    (skill proposé à l'onboarding, base d'un mode audit produit) ou pour un
    référentiel commun multi-assistants.
 3. **Droits clairs** : Apache-2.0 (code) + CC BY 4.0 (contenu), paternité INR.
-4. **Aucun service externe** : pas d'appel réseau, pas de télémétrie, aucune
-   dépendance pip/npm ; le hook a un timeout et un fail-open explicites.
+4. **Aucun service externe** : pas de télémétrie, aucune dépendance pip/npm ; l'audit
+   ne fait aucun appel réseau. Le hook de mise à jour lance `git fetch` sur le
+   dépôt source au plus une fois par jour. Les deux hooks ont un timeout et un
+   fail-open explicites.
 5. **Canaux proposés** (cf. proposition INR niveau 1->3) : page de doc Vibe
    référençant le plugin ; registre de plugins ; à terme skill NR proposé par
    défaut et pratiques d'usage de l'agent co-écrites.

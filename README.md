@@ -129,8 +129,13 @@ Each document covers one part of the plugin. French translations live in
 
 | Document | Content |
 |---|---|
+| [docs/README.md](docs/README.md) | Guide home: every page, for users and contributors |
 | [docs/installation.md](docs/installation.md) | Installation, configuration, updates |
 | [docs/usage.md](docs/usage.md) | Pipeline, report modes, examples |
+| [docs/read-an-audit.md](docs/read-an-audit.md) | Findings, report statuses, what to fix first |
+| [docs/recipes.md](docs/recipes.md) | Commands ready to copy |
+| [docs/faq.md](docs/faq.md) | Answers to common questions |
+| [docs/write-a-rule.md](docs/write-a-rule.md) | A rule, from JSON to test |
 | [docs/architecture.md](docs/architecture.md) | Architecture, shared core, product integration |
 | [docs/rules.md](docs/rules.md) | Rule catalog, governance, versioning |
 | [docs/validators.md](docs/validators.md) | Audit engine, statuses, traceability |

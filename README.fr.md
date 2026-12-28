@@ -133,8 +133,13 @@ référence ; les pages ci-dessous en sont la traduction française.
 
 | Document | Contenu |
 |---|---|
+| [docs/fr/README.md](docs/fr/README.md) | Accueil du guide : toutes les pages, pour utiliser et contribuer |
 | [docs/fr/installation.md](docs/fr/installation.md) | Installation, configuration, mise à jour |
 | [docs/fr/utilisation.md](docs/fr/utilisation.md) | Pipeline, modes pédagogiques, exemples |
+| [docs/fr/lire-un-audit.md](docs/fr/lire-un-audit.md) | Constats, statuts du bilan, quoi corriger d'abord |
+| [docs/fr/recettes.md](docs/fr/recettes.md) | Commandes prêtes à copier |
+| [docs/fr/questions-frequentes.md](docs/fr/questions-frequentes.md) | Réponses aux questions courantes |
+| [docs/fr/ecrire-une-regle.md](docs/fr/ecrire-une-regle.md) | Une règle, du JSON au test |
 | [docs/fr/architecture.md](docs/fr/architecture.md) | Architecture, socle commun, intégration produit |
 | [docs/fr/regles.md](docs/fr/regles.md) | Base de règles, gouvernance, versionnement |
 | [docs/fr/validateurs.md](docs/fr/validateurs.md) | Moteur d'audit, statuts, traçabilité |

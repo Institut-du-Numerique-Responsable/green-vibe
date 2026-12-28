@@ -67,7 +67,7 @@ The plugin works without configuration. The following options are available.
 
 | Option | Effect |
 |---|---|
-| Turn off the audit hook | Remove `ai.mistral.vibe/hooks.toml` from the installed copy (the hook is fail-open and never blocks) |
+| Turn off the audit hook | Remove `ai.mistral.vibe/hooks.toml` from the installed copy (the hook is fail-open and never blocks). This also turns off automatic updates, and `install.sh update` restores the file |
 | Reduce noise | Add a `.green-vibe/decisions.md` file at the root of the audited project (`NR-XXX  file  ACCEPTED/TODO  reason`). The model reads it before relaying a finding the team already settled; the CLI audit doesn't read it and keeps reporting the finding |
 | Force families | `select --family ai --family infra` for a task the context detection doesn't cover |
 | Pause auto-update | `touch ~/.vibe/.green-vibe/no-autoupdate` (the check hook exits immediately; the audit hook is unaffected) |

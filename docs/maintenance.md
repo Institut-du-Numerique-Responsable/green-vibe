@@ -57,3 +57,18 @@ Every contribution meets these requirements:
    doesn't go in.
 5. Code contributions (validators, hook, tests) follow the same rules:
    standard library only, tests, and a fail-open hook.
+
+## Documentation and wiki
+
+`docs/` holds the source of the guide. The GitHub wiki is a copy: edit the
+files here, because the next copy overwrites any edit made in the wiki. Each
+page exists in both languages and appears in `PAGES`, in
+`scripts/publish-wiki.py`. `tests/unit/test_docs.py` rejects a missing
+translation, a broken link or an outdated rule count.
+
+After a merge, a maintainer updates the wiki:
+
+```bash
+python3 scripts/publish-wiki.py          # list the pages
+python3 scripts/publish-wiki.py --push   # replace the wiki content
+```

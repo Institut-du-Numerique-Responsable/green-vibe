@@ -51,8 +51,8 @@ The audit runs in four steps.
    option (a hit is kept only inside a loop body, by indentation). Special
    detectors in code handle checks cleaner than a regex (loop nesting by
    indentation, `set -euo pipefail` in a script header).
-4. **Statuses**: `FAIL` for deterministic detectors (`automation: full` or a
-   confirmed special detector), `REVIEW` for candidates. Each finding carries
+4. **Statuses**: `FAIL` for deterministic detectors (`automation: full`),
+   `REVIEW` for candidates, special detectors included. Each finding carries
    the `note` that describes the detector's limits.
 
 ## Normalised statuses (report)

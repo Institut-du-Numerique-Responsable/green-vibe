@@ -47,7 +47,14 @@ française de [CHANGELOG.md](CHANGELOG.md).
   ignore un nom de table ou un préfixe concaténé (`$wpdb->prefix`), le faux
   positif corrigé dans green-claude #56. Des tests de non-régression
   couvrent ce cas et un `return` multi-lignes.
-- 312 règles. Tests : 71.
+- Guide en français et en anglais : sept nouvelles pages par langue dans
+  `docs/` (accueil, lire un audit, recettes, référentiels, sobriété des tokens,
+  questions fréquentes, écrire une règle). `scripts/publish-wiki.py` recopie
+  `docs/` dans le wiki GitHub.
+- Documentation corrigée : les détecteurs spéciaux rendent `REVIEW`, et la page
+  Architecture décrit le hook de mise à jour et son `git fetch`. Supprimer
+  `hooks.toml` coupe aussi la mise à jour automatique.
+- 312 règles. Tests : 75.
 
 ## 0.2.2 (2026-10-17)
 

@@ -26,7 +26,7 @@ green-vibe/
 │   ├── hooks.toml                 post_tool hook (audits what was written, fail-open)
 │   ├── hooks/post_edit.py         Hook implementation
 │   └── knowledge/nr-referentiels/ Knowledge entry (referential routing)
-├── scripts/                       install.sh
+├── scripts/                       install.sh, auto_update.sh (post_agent hook), publish-wiki.py
 ├── tests/                         unit + integration + fixtures (fixtures/lang/ per language)
 ├── evals/                         Demo scenarios
 └── docs/                          English documentation (French in docs/fr/)
@@ -87,7 +87,7 @@ The plugin uses only native Vibe capabilities.
 | `post_tool` hooks (`additional_context`) | native (verified) | automatic audit of what was written |
 | `KNOWLEDGE.md` knowledge | native (presence verified; injection behaviour checked at install) | referential routing |
 | Bash and file tools | native | running the validators |
-| `post_agent` hook | native (documented) | not used: forcing a retry costs a full turn; SKILL.md carries the report |
+| `post_agent` hook | native (documented) | automatic update, at most one check a day; the report stays in SKILL.md, because forcing a retry costs a full turn |
 | `UserPromptSubmit` hook | unavailable | no context cache before the prompt is sent |
 | Vector RAG | unavailable (and not wanted) | deterministic selection by index |
 
@@ -102,8 +102,9 @@ This architecture aims to make native adoption trivial:
    (a skill offered at onboarding, the base of a product audit mode) or for a
    referential shared by several assistants.
 3. **Clear rights**: Apache-2.0 (code) and CC BY 4.0 (content), INR authorship.
-4. **No external service**: no network call, no telemetry, no pip or npm
-   dependency; the hook has an explicit timeout and fails open.
+4. **No external service**: no telemetry, no pip or npm dependency; the audit makes
+   no network call. The update hook runs `git fetch` on the source repository
+   at most once a day. Both hooks have an explicit timeout and fail open.
 5. **Proposed channels** (see the INR proposal, levels 1 to 3): a Vibe docs
    page listing the plugin, the plugin registry, and later a Sustainable IT
    skill offered by default with co-written agent usage practices.

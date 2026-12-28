@@ -40,7 +40,13 @@ This file records the changes in each version (SemVer).
   ignores a concatenated table name or prefix (`$wpdb->prefix`), the false
   positive fixed in green-claude #56. Regression tests cover that case and a
   multi-line `return`.
-- 312 rules. Tests: 71.
+- Guide in English and French: seven new pages per language in `docs/` (home,
+  reading an audit, recipes, frameworks, token sobriety, FAQ, writing a rule).
+  `scripts/publish-wiki.py` copies `docs/` to the GitHub wiki.
+- Docs fixed: special detectors return `REVIEW`, and the architecture page
+  covers the update hook and its `git fetch`. Deleting `hooks.toml` also
+  stops automatic updates.
+- 312 rules. Tests: 75.
 
 ## 0.2.2 (2026-10-17)
 

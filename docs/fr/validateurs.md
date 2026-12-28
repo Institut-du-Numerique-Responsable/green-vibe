@@ -50,8 +50,8 @@ L'audit procède en quatre étapes.
    (constat gardé seulement dans le corps d'une boucle, par indentation) ; détecteurs spéciaux en code pour les contrôles plus
    propres qu'une regex (imbrication de boucles par indentation, `set -euo
    pipefail` en en-tête de script).
-4. **Statuts** : `FAIL` pour les détecteurs déterministes (`automation: full`
-   ou détecteur spécial confirmé), `REVIEW` pour les candidats. Chaque constat
+4. **Statuts** : `FAIL` pour les détecteurs déterministes (`automation: full`),
+   `REVIEW` pour les candidats, détecteurs spéciaux compris. Chaque constat
    porte la `note` qui décrit les limites du détecteur.
 
 ## Statuts normalisés (rapport)
